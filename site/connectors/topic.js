@@ -3,7 +3,8 @@
  */
 
 import { DECK, Q } from "./arkanum-data.js"
-import { faceLine, preparedFace } from "./asks.js"
+import { faceLine, preparedFace, LOVE_FACES } from "./asks.js"
+import { GROUND } from "./ground.js"
 import { verdictOf } from "./yesno.js"
 
 const stems = (list) => new RegExp(`(?<![а-яё])(?:${list})`)
@@ -198,8 +199,12 @@ function asideGloss(line, card, role) {
   return `${line}\n\n${row[hash % row.length]}`
 }
 
+/** Позиции, где привязка к вопросу не нужна: у любовного стола текст позиции и оранжевый
+ * вывод уже отвечают за позицию, а в одиночном раскладе вывод идёт сразу за картой. */
+const TIELESS_ROLES = new Set(["Что мешает", "Что отпустить", "Куда идёт"])
+
 /** Текст карты под тему и позицию. Готовые предложения из колоды идут как есть, без приставок. */
-export function cardLean(card, topic, role = "", question = "", turn = 0) {
+export function cardLean(card, topic, role = "", question = "", turn = 0, withTie = true) {
   const lines = Q[card?.id] || {}
   const meaning = String(card?.meaning || "").trim()
   // Позиции про людей важнее общего шаблона вопроса: «другого человека» надо описывать,
@@ -208,6 +213,11 @@ export function cardLean(card, topic, role = "", question = "", turn = 0) {
   if (person && lines[person]) return lines[person]
   const asked = preparedFace(question)
   if (asked) {
+    const bare = !withTie || (TIELESS_ROLES.has(role) && LOVE_FACES.has(asked))
+    if (bare) {
+      const ground = GROUND[card?.id] || meaning
+      return ground ? asideGloss(ground, card, role) : ""
+    }
     const line = faceLine(card, asked, role, turn)
     if (line) return asideGloss(line, card, role)
   }
@@ -220,12 +230,12 @@ export function cardLean(card, topic, role = "", question = "", turn = 0) {
 /** Позиции, где гость ждёт действия, а не описания: ответ начинается с совета карты. */
 const STEP_FIRST_ROLES = new Set(["Что делать", "Что поможет"])
 
-export function applyCard(card, question, topic, role = "", turn = 0) {
+export function applyCard(card, question, topic, role = "", turn = 0, withTie = true) {
   card = voiceCard(card)
   const kind = askKind(question)
   const t = topic && topic !== "s" ? topic : kind.topic
   const advice = Q[card?.id] || {}
-  const lean = cardLean(card, t, role, question, turn)
+  const lean = cardLean(card, t, role, question, turn, withTie)
   const step = bindStep(advice.a || card?.a, { topic: t })
   const act = STEP_FIRST_ROLES.has(role) && step && lean ? `${step}\n\n${lean}` : lean
   return {

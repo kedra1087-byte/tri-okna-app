@@ -284,7 +284,9 @@ export function layQuestion(input, random = Math.random) {
 export function explainQuestion(spread) {
   const asked = String(spread.question || "").trim()
   const turn = spread.tell || 0
-  const bound = spread.cards.map((item) => applyCard(item.card, asked, spread.topic, item.role, turn))
+  // Одиночный расклад («Быстрый ответ»): привязка дублирует оранжевый вывод, который идёт сразу за картой.
+  const withTie = spread.cards.length > 1
+  const bound = spread.cards.map((item) => applyCard(item.card, asked, spread.topic, item.role, turn, withTie))
   const items = spread.cards.map((item, index) => {
     const card = item.card
     return {

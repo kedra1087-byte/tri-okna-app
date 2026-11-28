@@ -629,13 +629,19 @@
 
 ${row[hash % row.length]}`;
   }
-  function cardLean(card, topic, role = "", question = "", turn = 0) {
+  var TIELESS_ROLES = /* @__PURE__ */ new Set(["\u0427\u0442\u043E \u043C\u0435\u0448\u0430\u0435\u0442", "\u0427\u0442\u043E \u043E\u0442\u043F\u0443\u0441\u0442\u0438\u0442\u044C", "\u041A\u0443\u0434\u0430 \u0438\u0434\u0451\u0442"]);
+  function cardLean(card, topic, role = "", question = "", turn = 0, withTie = true) {
     const lines = Q[card?.id] || {};
     const meaning = String(card?.meaning || "").trim();
     const person = PERSON_KEY[role];
     if (person && lines[person]) return lines[person];
     const asked = preparedFace(question);
     if (asked) {
+      const bare = !withTie || TIELESS_ROLES.has(role) && LOVE_FACES.has(asked);
+      if (bare) {
+        const ground = GROUND[card?.id] || meaning;
+        return ground ? asideGloss(ground, card, role) : "";
+      }
       const line = faceLine(card, asked, role, turn);
       if (line) return asideGloss(line, card, role);
     }
@@ -645,12 +651,12 @@ ${row[hash % row.length]}`;
     return meaning;
   }
   var STEP_FIRST_ROLES = /* @__PURE__ */ new Set(["\u0427\u0442\u043E \u0434\u0435\u043B\u0430\u0442\u044C", "\u0427\u0442\u043E \u043F\u043E\u043C\u043E\u0436\u0435\u0442"]);
-  function applyCard(card, question, topic, role = "", turn = 0) {
+  function applyCard(card, question, topic, role = "", turn = 0, withTie = true) {
     card = voiceCard(card);
     const kind = askKind(question);
     const t = topic && topic !== "s" ? topic : kind.topic;
     const advice = Q[card?.id] || {};
-    const lean = cardLean(card, t, role, question, turn);
+    const lean = cardLean(card, t, role, question, turn, withTie);
     const step = bindStep(advice.a || card?.a, { topic: t });
     const act = STEP_FIRST_ROLES.has(role) && step && lean ? `${step}
 
@@ -695,6 +701,7 @@ ${lean}` : lean;
     "\u0447\u0442\u043E \u0432\u043E \u043C\u043D\u0435 \u043F\u0440\u043E\u0441\u0438\u0442\u0441\u044F \u043D\u0430\u0440\u0443\u0436\u0443": "out",
     "\u043A\u0430\u043A\u043E\u0439 \u0448\u0430\u0433 \u0441\u0435\u0439\u0447\u0430\u0441 \u043C\u043E\u0439": "step"
   };
+  var LOVE_FACES = /* @__PURE__ */ new Set(["feel", "loved", "future", "leave", "meet"]);
   function preparedFace(question) {
     const key = String(question || "").toLowerCase().replace(/ё/g, "\u0435").replace(/[^a-zа-я0-9]+/g, " ").trim();
     return PREPARED[key] || "";
@@ -2707,7 +2714,8 @@ ${tiePrefix(card, face)}: ${tie}`.trim();
   function explainQuestion(spread) {
     const asked = String(spread.question || "").trim();
     const turn = spread.tell || 0;
-    const bound = spread.cards.map((item) => applyCard(item.card, asked, spread.topic, item.role, turn));
+    const withTie = spread.cards.length > 1;
+    const bound = spread.cards.map((item) => applyCard(item.card, asked, spread.topic, item.role, turn, withTie));
     const items = spread.cards.map((item, index) => {
       const card = item.card;
       return {
@@ -4547,7 +4555,7 @@ ${tiePrefix(card, face)}: ${tie}`.trim();
   var ARRIVED_KEY = "arkanum_arrived";
   var SETTINGS_KEY = "tri_okna_settings";
   var CONSENT_KEY = "tri_okna_consent";
-  var APP_VERSION = "201";
+  var APP_VERSION = "202";
   var SPREAD_LIMIT = 3;
   var FOLLOW_LIMIT = 3;
   var YESNO_LIMIT = 3;

@@ -31,7 +31,7 @@ const PREPARED = {
   "какой шаг сейчас мой": "step",
 }
 
-const LOVE_FACES = new Set(["feel", "loved", "future", "leave", "meet"])
+export const LOVE_FACES = new Set(["feel", "loved", "future", "leave", "meet"])
 
 export function preparedFace(question) {
   const key = String(question || "").toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я0-9]+/g, " ").trim()
