@@ -195,7 +195,7 @@ const TIE = {
       "Уходите: на этой работе вы уже получили всё, что могли.",
       "На этой работе вы стоите на месте: смена созрела.",
       "На этой работе роста больше нет: ищите место, где платят за рост.",
-      "Уходите с этой работы спокойно: она вам больше не пригодится.",
+      "Уходите спокойно: эта работа вам больше не пригодится.",
       "На этой работе вы выросли: место стало тесным.",
     ],
     no: [
@@ -205,7 +205,7 @@ const TIE = {
       "Останьтесь: запас, который вы здесь накопили, пригодится ещё.",
       "Не спешите увольняться: спокойствие на этой работе сейчас дороже скачка.",
       "На этой работе ещё есть чему поучиться: не уходите раньше времени.",
-      "Оставайтесь: здесь вас ещё заметят.",
+      "Оставайтесь: на этой работе вас ещё заметят.",
       "Не уходите резко: на этой работе дело ещё не доведено до конца.",
     ],
     wait: [
@@ -642,13 +642,23 @@ function toneKey(card, face) {
   return verdictOf(card.id)
 }
 
-/** Детерминированный выбор варианта привязки по карте: та же карта на тот же вопрос
- * всегда отвечает одинаково, а разные карты с одним тоном — с большой вероятностью разно. */
-function tieFor(row, id) {
+/** Детерминированный выбор варианта привязки. В хэш идут карта, вопрос и позиция:
+ * одна карта на тот же вопрос в той же позиции всегда отвечает одинаково, а соседние позиции
+ * одного расклада с большой вероятностью берут разные варианты — стол не повторяет одну фразу.
+ * used — набор уже занятых в этом раскладе фраз: занятый вариант пропускается по кругу. */
+function tieFor(row, key, used) {
   const list = Array.isArray(row) ? row : [row].filter(Boolean)
   if (!list.length) return ""
   let hash = 0
-  for (const ch of String(id)) hash = (hash * 33 + ch.charCodeAt(0)) >>> 0
+  for (const ch of String(key)) hash = (hash * 33 + ch.charCodeAt(0)) >>> 0
+  if (!used) return list[hash % list.length]
+  for (let offset = 0; offset < list.length; offset += 1) {
+    const pick = list[(hash + offset) % list.length]
+    if (!used.has(pick)) {
+      used.add(pick)
+      return pick
+    }
+  }
   return list[hash % list.length]
 }
 
@@ -659,14 +669,15 @@ function tiePrefix(card, face) {
   return TIE_PREFIXES[hash % TIE_PREFIXES.length]
 }
 
-export function faceLine(card, face, role = "", turn = 0) {
+export function faceLine(card, face, role = "", turn = 0, used = null) {
   if (!card || !face) return ""
   const ground = GROUND[card.id]
   const row = TIE[face]
   const tone = toneKey(card, face)
-  const tie = tieFor(row?.[tone] || row?.wait, card.id)
+  const tie = tieFor(row?.[tone] || row?.wait, `${card.id}:${face}:${role}`, used)
   if (!ground || !tie) return ""
-  return `${ground}\n\n${tiePrefix(card, face)}: ${tie}`.trim()
+  const rest = tie.charAt(0).toLowerCase() + tie.slice(1)
+  return `${ground}\n\n${tiePrefix(card, face)}, ${rest}`.trim()
 }
 
 function byScore(score, yes, no, wait) {

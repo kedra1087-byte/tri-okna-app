@@ -105,6 +105,10 @@ STUB = re.compile(
     r"(?i)(?:одно-два\s+предложения|два-три\s+предложения|прямой\s+ответ\s+на\s+вопрос\s+гостя|"
     r"коротко\s+почему\.\s+один\s+шаг|вопрос\s+гостя|дословн\w+\s+вопрос|текст\s+блока|имя\s+карты)"
 )
+# Тавтологии и шаблоны, которых в устной речи быть не должно.
+TAUTOLOGY = re.compile(r"(?i)(?<![а-яё])главн\w*(?![а-яё])\s+(?<![а-яё])приоритет")
+BEGIN_IMPERFECT = {"начните", "начни", "начинайте", "начинай", "начать", "начав", "начавший", "начавшая", "начавшее"}
+FILLER = {"не", "уже", "ещё", "еще", "только", "пока", "всё-таки", "все-таки", "как", "так"}
 
 
 def available():
@@ -266,6 +270,9 @@ def sentence_flaws(sentence, allow=(), other_known=False, before=""):
         flaws.append(("banned", hit.group(0)))
     if STUB.search(bare):
         flaws.append(("stub", STUB.search(bare).group(0)))
+    hit = TAUTOLOGY.search(bare)
+    if hit:
+        flaws.append(("style", hit.group(0)))
     if THOU.search(bare):
         flaws.append(("thou", THOU.search(bare).group(0)))
     hit = FAMILIAR.search(bare) or FAMILIAR_CALL.search(bare)
@@ -379,6 +386,37 @@ def sentence_flaws(sentence, allow=(), other_known=False, before=""):
             intransitive = all("intr" in parse.tag for parse in past)
             if (intransitive or not object_like) and not _agree_verb(parses, past):
                 flaws.append(("verb", f"{word} {nxt}"))
+    # «Между вами развивается медленно»: после «между вами» личный глагол без подлежащего
+    # («между вами всё развивается медленно» — с подлежащим, так можно).
+    for index, (word, glued, _start) in enumerate(words):
+        if word.lower() != "между" or not glued or index + 1 >= len(words) or words[index + 1][0].lower() != "вами":
+            continue
+        at = index + 2
+        while at < len(words) and words[at][0].lower() in FILLER and words[at][1]:
+            at += 1
+        if at >= len(words) or not _only(_parses(words[at][0].lower()), {"VERB"}):
+            continue
+        after_index = at + 1
+        after = _parses(words[after_index][0].lower()) if after_index < len(words) else []
+        # Подлежащее после глагола («между вами растёт чувство») спасает предложение.
+        if after and any(parse.tag.POS in ("NOUN", "NPRO") and _case(parse.tag) == "nomn" for parse in after):
+            continue
+        # Безличный оборот с родительным («между вами не хватает тепла») — так можно.
+        if words[at][0].lower() in {"хватает", "хватало", "хватит", "хватило"}:
+            continue
+        if after and any(parse.tag.POS == "NOUN" and _case(parse.tag) == "gent" for parse in after):
+            continue
+        flaws.append(("style", f"между вами {words[at][0].lower()}"))
+    # «Начните сегодня записать»: начать + наречие + инфинитив совершенного вида читается несогласованно.
+    for index, (word, glued, _start) in enumerate(words):
+        if word.lower() not in BEGIN_IMPERFECT or not glued or index + 1 >= len(words):
+            continue
+        at = index + 1
+        if _only(_parses(words[at][0].lower()), {"ADVB"}) and words[at][1] and at + 1 < len(words):
+            at += 1
+        infinitive = [parse for parse in _parses(words[at][0].lower()) if parse.tag.POS == "INFN"]
+        if _only(_parses(words[at][0].lower()), {"INFN"}) and any(parse.tag.aspect == "perf" for parse in infinitive):
+            flaws.append(("style", f"{word.lower()} … {words[at][0].lower()}"))
     return flaws
 
 

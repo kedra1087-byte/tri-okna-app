@@ -4,7 +4,7 @@ import { DECK } from "./arkanum-data.js"
 import { HEROES } from "./heroes.js"
 import { GROUND } from "./ground.js"
 import { applyCard, boundLot } from "./topic.js"
-import { faceLine, faceVerdict, preparedFace } from "./asks.js"
+import { faceLine, faceVerdict, preparedFace, TIE_PREFIXES } from "./asks.js"
 import { synthesize } from "./synthesis.js"
 import { phraseWindow } from "./echo.js"
 
@@ -46,7 +46,7 @@ test("у каждого заготовленного вопроса у кажд�
       assert.match(line, /[а-яё]/i, line)
       assert.doesNotMatch(line, GENDERED, line)
       assert.ok(line.includes(GROUND[card.id]), `${prompt} ${card.id} теряет приземление`)
-      assert.match(line, /Проще говоря:/, line)
+      assert.ok(TIE_PREFIXES.some((prefix) => line.includes(`${prefix}, `)), line)
     }
     for (const score of [2, 0, -2]) {
       const verdict = faceVerdict(face, score, "На вопрос, уходить или остаться, карты отвечают: лучше остаться.")
@@ -59,10 +59,14 @@ test("у каждого заготовленного вопроса у кажд�
   }
 })
 
-test("ответ карты на тот же вопрос стабилен: не зависит от позиции и раскладки", () => {
+test("ответ карты на тот же вопрос стабилен в своей позиции, а соседние позиции берут разные варианты", () => {
   const card = DECK.find((item) => item.id === "mag")
-  const lines = new Set(ROLES.flatMap((role) => [0, 1, 2, 3, 4, 5].map((turn) => faceLine(card, "agree", role, turn))))
-  assert.equal(lines.size, 1, [...lines].join(" | "))
+  const byRole = ROLES.map((role) => new Set([0, 1, 2, 3, 4, 5].map((turn) => faceLine(card, "agree", role, turn))).size)
+  assert.ok(byRole.every((size) => size === 1), byRole.join(","))
+  const used = new Set()
+  const waitCards = ["pentacles_7", "swords_2", "priestess"].map((id) => DECK.find((item) => item.id === id))
+  const ties = waitCards.map((item, index) => faceLine(item, "job", ROLES[index], 0, used))
+  assert.equal(new Set(ties).size, ties.length, ties.join(" | "))
 })
 
 test("спор остаётся спором и может быть внутренним конфликтом", () => {

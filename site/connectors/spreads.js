@@ -123,7 +123,8 @@ export function explainSpread(spread) {
     const others = spread.cards.slice(1)
     const topic = questionTopic(asked, spread.heroTopic || "s")
     const turn = spread.tell || 0
-    const bound = others.map((card) => applyCard(card.card, asked, topic, card.role, turn))
+    const used = new Set()
+    const bound = others.map((card) => applyCard(card.card, asked, topic, card.role, turn, true, used))
     let lead = ""
     if (!item?.card) lead = "Назовите день рождения, и стол покажет знак и декан."
     const items = item?.card ? spread.cards.map((card, index) => ({

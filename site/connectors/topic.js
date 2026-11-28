@@ -204,7 +204,7 @@ function asideGloss(line, card, role) {
 const TIELESS_ROLES = new Set(["Что мешает", "Что отпустить", "Куда идёт"])
 
 /** Текст карты под тему и позицию. Готовые предложения из колоды идут как есть, без приставок. */
-export function cardLean(card, topic, role = "", question = "", turn = 0, withTie = true) {
+export function cardLean(card, topic, role = "", question = "", turn = 0, withTie = true, used = null) {
   const lines = Q[card?.id] || {}
   const meaning = String(card?.meaning || "").trim()
   // Позиции про людей важнее общего шаблона вопроса: «другого человека» надо описывать,
@@ -218,7 +218,7 @@ export function cardLean(card, topic, role = "", question = "", turn = 0, withTi
       const ground = GROUND[card?.id] || meaning
       return ground ? asideGloss(ground, card, role) : ""
     }
-    const line = faceLine(card, asked, role, turn)
+    const line = faceLine(card, asked, role, turn, used)
     if (line) return asideGloss(line, card, role)
   }
   if (role === "Деньги" && lines.m) return lines.m
@@ -230,12 +230,12 @@ export function cardLean(card, topic, role = "", question = "", turn = 0, withTi
 /** Позиции, где гость ждёт действия, а не описания: ответ начинается с совета карты. */
 const STEP_FIRST_ROLES = new Set(["Что делать", "Что поможет"])
 
-export function applyCard(card, question, topic, role = "", turn = 0, withTie = true) {
+export function applyCard(card, question, topic, role = "", turn = 0, withTie = true, used = null) {
   card = voiceCard(card)
   const kind = askKind(question)
   const t = topic && topic !== "s" ? topic : kind.topic
   const advice = Q[card?.id] || {}
-  const lean = cardLean(card, t, role, question, turn, withTie)
+  const lean = cardLean(card, t, role, question, turn, withTie, used)
   const step = bindStep(advice.a || card?.a, { topic: t })
   const act = STEP_FIRST_ROLES.has(role) && step && lean ? `${step}\n\n${lean}` : lean
   return {
