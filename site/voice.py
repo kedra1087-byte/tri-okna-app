@@ -255,7 +255,10 @@ def reading_prompt(body):
     guest = clip(body.get("name"), 40)
     parts = [f"Вопрос гостя: «{question}»" if question else "Гость спрашивает, каким будет его день."]
     if guest:
-        parts.append(f"Гостя зовут {guest}. По имени можно обратиться один раз.")
+        parts.append(
+            f"Гостя зовут {guest}. Имя употребляйте, только когда обращаетесь к самому гостю: «{guest}, вы…». "
+            "Человека, о котором спрашивает гость, его именем не называйте."
+        )
     if lots:
         parts.append("")
         parts.append(f"На столе {count_phrase(len(lots), forms)}. Гость эти тексты уже прочитал:")
@@ -500,15 +503,43 @@ def sentence_flaw(sentence, body, allow, known, names, before=""):
     return ""
 
 
+def guest_name_miss(sentence, name):
+    """Имя гостя не на месте обращения: модель подставила его вместо человека из вопроса."""
+    if not name:
+        return ""
+    name_words = WORD.findall(name)
+    forms = [w.lower().replace("ё", "е") for w in name_words if len(w) >= 2]
+    if not forms:
+        return ""
+    raw = sentence.strip()
+    low = raw.lower().replace("ё", "е")
+    # Обращение — полное имя в начале предложения, дальше запятая или восклицание.
+    allowed = 0
+    pattern = re.compile("^" + r"[^А-Яа-яЁё]*".join(re.escape(w) for w in name_words), re.IGNORECASE)
+    match = pattern.match(raw)
+    if match:
+        tail = raw[match.end():].lstrip(" .")
+        if tail.startswith((",", "!", "…")):
+            allowed = match.end()
+    for form in forms:
+        for hit in re.finditer(r"(?<![а-яё])" + re.escape(form) + r"(?![а-яё])", low):
+            if hit.start() >= allowed:
+                return raw[hit.start():hit.end()]
+    return ""
+
+
 def clean_block(text, body, allow, known, names, lots=(), echoes_on=False):
     """Блок без негодных предложений и число убранных."""
     kept = []
     dropped = 0
     before = ""
+    guest = clip(body.get("name"), 40)
     for sentence in grammar.split_sentences(text):
         if len(sentence) < 3:
             continue
         flawed = sentence_flaw(sentence, body, allow, known, names, before)
+        if not flawed and guest_name_miss(sentence, guest):
+            flawed = "guest"
         if not flawed and echoes_on and mentions_lot(sentence, lots):
             flawed = "name"
         if not flawed and echoes_on and echoes(sentence, lots):
