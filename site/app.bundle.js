@@ -1935,6 +1935,18 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     const card = arcanum(pick.card);
     return pick.card?.a || Q[card?.id]?.a || card?.a || "";
   }
+  var TIE_PREFIX_RE = /^(?:Проще говоря|Если по-простому|Если прямо|По-простому|Иначе говоря|Другими словами|Если перевести на жизнь|Если совсем коротко|Если применить к вашему вопросу|Коротко),/u;
+  function cleanPositionText(raw) {
+    return String(raw || "").split(/\n+/).map((line) => line.trim()).filter((line) => line && !TIE_PREFIX_RE.test(line)).join(" ");
+  }
+  var PAIR_RANK = { "\u0414\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A": 0, "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438": 1, "\u0412\u044B": 2 };
+  function positionVerdict(items) {
+    const pos = items.map((item) => ({ role: item.role, text: cleanPositionText(item.card?.meaning) })).filter((item) => item.text);
+    if (!pos.length) return "";
+    const isPair = items.some((item) => PERSON_ROLES.has(item.role));
+    const order = isPair ? [...pos].sort((a, b) => (PAIR_RANK[a.role] ?? 9) - (PAIR_RANK[b.role] ?? 9)) : pos;
+    return order.map((item) => item.text).join(" ");
+  }
   function synthesize({ cards = [], question = "", end = "", lot, echo = false } = {}) {
     const items = cards.filter((item) => item?.card).map((item) => ({ role: item.role, card: item.card, hint: hintOf(item.card), tone: toneOf(item.card) }));
     if (!items.length) return "";
@@ -1964,6 +1976,19 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     const story = kind === "card" ? cardRetell(items) : `\u0415\u0441\u043B\u0438 \u0441\u043B\u043E\u0436\u0438\u0442\u044C ${voice(kind).story} \u0432 \u043E\u0434\u043D\u0443 \u0438\u0441\u0442\u043E\u0440\u0438\u044E: ${joinStory(items.map((item) => place(item.role, item.hint)))}.`;
     const step = stepOf(items);
     if (kind === "card") {
+      if (typeof question === "string" && question.trim()) {
+        const verdict = positionVerdict(items);
+        if (verdict) {
+          const q = question.trim();
+          const qlead = echo ? `\u0412\u044B \u0441\u043F\u0440\u043E\u0441\u0438\u043B\u0438: \xAB${q}\xBB${/[?!…]$/.test(q) ? "" : "."}` : "";
+          return [
+            qlead,
+            `\u0418\u0442\u043E\u0433 \u0440\u0430\u0441\u043A\u043B\u0430\u0434\u0430. ${[fork, verdict].filter(Boolean).join(" ")}`,
+            step ? `\u0427\u0442\u043E \u0441\u043E\u0432\u0435\u0442\u0443\u044E\u0442 \u043A\u0430\u0440\u0442\u044B \u2014 ${step}` : "",
+            end
+          ].filter(Boolean).join("\n\n");
+        }
+      }
       const pair = items.some((item) => PERSON_ROLES.has(item.role));
       if (pair && question) {
         const weighed = pairScore(flow);
@@ -4566,7 +4591,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
   var ARRIVED_KEY = "arkanum_arrived";
   var SETTINGS_KEY = "tri_okna_settings";
   var CONSENT_KEY = "tri_okna_consent";
-  var APP_VERSION = "203";
+  var APP_VERSION = "204";
   var SPREAD_LIMIT = 3;
   var FOLLOW_LIMIT = 3;
   var YESNO_LIMIT = 3;
@@ -6173,7 +6198,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     const note = String(spread.reading?.note || "");
     const line = note.split("\n").map((row) => row.trim()).find((row) => /уходить или остаться|Сторону знак|Ни «уходите»/.test(row));
     if (!line) return "";
-    return line.replace(/^Вывод\.\s*/, "").slice(0, 400);
+    return line.replace(/^Вывод\.\s*/, "").replace(/^Итог расклада\.\s*/, "").slice(0, 400);
   }
   function voiceCards(spread, followup) {
     const topic = voiceTopic(spread, followup);
@@ -7007,7 +7032,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
       body: dropEcho(item.body || "", said),
       personal: dropEcho(item.personal || "", said)
     }));
-    const note = dropEcho(reading.note || "", said).replace(/^Вывод\.\s*/, "");
+    const note = String(reading.note || "").trim().replace(/^Вывод\.\s*/, "").replace(/^Итог расклада\.\s*/, "");
     return { lead, items, note };
   }
   function readingHtml(reading, person, spread) {

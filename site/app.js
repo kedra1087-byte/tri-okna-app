@@ -58,7 +58,7 @@ const MONTH_NAMES = ["январь", "февраль", "март", "апрель
 const ARRIVED_KEY = "arkanum_arrived"
 const SETTINGS_KEY = "tri_okna_settings"
 const CONSENT_KEY = "tri_okna_consent"
-const APP_VERSION = "203"
+const APP_VERSION = "204"
 const SPREAD_LIMIT = 3
 const FOLLOW_LIMIT = 3
 const YESNO_LIMIT = 3
@@ -1748,7 +1748,7 @@ function voiceSide(spread) {
   const note = String(spread.reading?.note || "")
   const line = note.split("\n").map((row) => row.trim()).find((row) => /уходить или остаться|Сторону знак|Ни «уходите»/.test(row))
   if (!line) return ""
-  return line.replace(/^Вывод\.\s*/, "").slice(0, 400)
+  return line.replace(/^Вывод\.\s*/, "").replace(/^Итог расклада\.\s*/, "").slice(0, 400)
 }
 
 /** Что лежит на столе, для голоса модели: позиция, имя и готовый текст колоды под этот вопрос. */
@@ -2669,7 +2669,9 @@ function plainReading(reading, showLead) {
     body: dropEcho(item.body || "", said),
     personal: dropEcho(item.personal || "", said),
   }))
-  const note = dropEcho(reading.note || "", said).replace(/^Вывод\.\s*/, "")
+  // Вывод не фильтруем от эха: статический вывод v204 намеренно собран из текстов позиций,
+  // а голосовой уже прошёл dropEcho при сохранении (applyVoiceReading).
+  const note = String(reading.note || "").trim().replace(/^Вывод\.\s*/, "").replace(/^Итог расклада\.\s*/, "")
   return { lead, items, note }
 }
 

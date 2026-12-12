@@ -530,6 +530,34 @@ function stepOf(items) {
   return pick.card?.a || Q[card?.id]?.a || card?.a || ""
 }
 
+/** Абзац привязки к вопросу («Проше говоря, …») — в выводе он дублировал бы карту. */
+const TIE_PREFIX_RE = /^(?:Проще говоря|Если по-простому|Если прямо|По-простому|Иначе говоря|Другими словами|Если перевести на жизнь|Если совсем коротко|Если применить к вашему вопросу|Коротко),/u
+
+/** Текст позиции для вывода: без абзаца привязки и лишних переносов строк. */
+function cleanPositionText(raw) {
+  return String(raw || "")
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter((line) => line && !TIE_PREFIX_RE.test(line))
+    .join(" ")
+}
+
+/** В любовном столе сначала отвечает тот, о ком спросили, потом то, что между вами. */
+const PAIR_RANK = { "Другой человек": 0, "Что между вами": 1, "Вы": 2 }
+
+/** Вывод от позиций-ответчиков: тот же текст, что и в картах, поэтому противоречий не бывает. */
+function positionVerdict(items) {
+  const pos = items
+    .map((item) => ({ role: item.role, text: cleanPositionText(item.card?.meaning) }))
+    .filter((item) => item.text)
+  if (!pos.length) return ""
+  const isPair = items.some((item) => PERSON_ROLES.has(item.role))
+  const order = isPair
+    ? [...pos].sort((a, b) => (PAIR_RANK[a.role] ?? 9) - (PAIR_RANK[b.role] ?? 9))
+    : pos
+  return order.map((item) => item.text).join(" ")
+}
+
 export function synthesize({ cards = [], question = "", end = "", lot, echo = false } = {}) {
   const items = cards
     .filter((item) => item?.card)
@@ -571,6 +599,22 @@ export function synthesize({ cards = [], question = "", end = "", lot, echo = fa
   const step = stepOf(items)
 
   if (kind === "card") {
+    // Вопросный стол: вывод собирается из текстов лежащих позиций — имён карт и
+    // мета-фраз про карты здесь нет, а противоречить собственным трактовкам он не может.
+    if (typeof question === "string" && question.trim()) {
+      const verdict = positionVerdict(items)
+      if (verdict) {
+        const q = question.trim()
+        const qlead = echo ? `Вы спросили: «${q}»${/[?!…]$/.test(q) ? "" : "."}` : ""
+        // Без dropEcho: вывод намеренно построен из тех же текстов, что и карты.
+        return [
+          qlead,
+          `Итог расклада. ${[fork, verdict].filter(Boolean).join(" ")}`,
+          step ? `Что советуют карты — ${step}` : "",
+          end,
+        ].filter(Boolean).join("\n\n")
+      }
+    }
     const pair = items.some((item) => PERSON_ROLES.has(item.role))
     if (pair && question) {
       const weighed = pairScore(flow)

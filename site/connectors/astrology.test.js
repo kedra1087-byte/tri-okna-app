@@ -66,7 +66,7 @@ test("two free heroes lay different spreads", () => {
   assert.equal(iris.reading.lead, "")
   assert.match(iris.reading.items.map((item) => item.open).join(" "), /Суть вопроса называет карта/)
   assert.ok(iris.reading.items.every((item) => item.body.length > 40))
-  assert.match(iris.reading.note, /^Вы спросили: «[^»]+»\. Карты легли: /)
+  assert.match(iris.reading.note, /^Вы спросили: «[^»]+»/)
   assert.match(iris.reading.note, /Итог расклада\./)
   assert.match(iris.reading.note, /Что советуют карты — /)
   assert.doesNotMatch(iris.reading.note, /Если сложить карты в одну историю/)
