@@ -48,6 +48,7 @@ SENT_FOLDER = "[Gmail]/&BB4EQgQ,BEAEMAQyBDsENQQ9BD0ESwQ1-"  # Отправлен
 LABEL_ESCALATION = "Эскалация"
 LABEL_RESOLVED = "Решено"
 LABEL_BACKLOG = "Бэклог текстов"
+LABEL_SYSTEM = "Служебные"
 
 
 def encode_utf7(s):
@@ -228,7 +229,13 @@ def main():
         if msg.get("List-Id") or "mailer-daemon" in frm:
             return
         if frm.endswith("@accounts.google.com") or frm.endswith("@google.com"):
-            return  # системные письма Google
+            # системные письма Google — в метку «Служебные», из входящих убираем
+            sys_subject = decode_header(msg.get("Subject", "(без темы)"))
+            if not args.dry_run:
+                imap.store(mid, "+X-GM-LABELS", f'("{encode_utf7(LABEL_SYSTEM)}")')
+                imap.store(mid, "+FLAGS", "\\Seen")
+            log_lines.append(f"\n## SYSTEM {frm}\n- Тема: {sys_subject}\n- Системное письмо — метка «Служебные».")
+            return
 
         subject = decode_header(msg.get("Subject", "(без темы)"))
 
@@ -313,12 +320,11 @@ def main():
 
     for folder in FOLDERS:
         imap.select(folder)
-        if folder == "INBOX":
-            status, data = imap.search(None, "UNSEEN")
-        else:
-            # в спаме письма уже могут быть прочитанными — берём свежие, дедуп по processed.json
-            since = (datetime.date.today() - datetime.timedelta(days=14)).strftime("%d-%b-%Y")
-            status, data = imap.search(None, "SINCE", since)
+        # Берём все свежие письма и отсекаем уже обработанные по processed.json —
+        # Google иногда доставляет письма сразу прочитанными, и поиск только
+        # по непрочитанным их пропускает.
+        since = (datetime.date.today() - datetime.timedelta(days=30)).strftime("%d-%b-%Y")
+        status, data = imap.search(None, "SINCE", since)
         ids = data[0].split()
         print(f"{folder}: к проверке {len(ids)}")
         for mid in ids:
