@@ -1,5 +1,5 @@
 (() => {
-  // connectors/arkanum-data.js
+  // site/connectors/arkanum-data.js
   var IMGS = { "fool": "cards/card_fool.jpg", "mag": "cards/card_mag.jpg", "priestess": "cards/card_priestess.jpg", "empress": "cards/card_empress.jpg", "emperor": "cards/card_emperor.jpg", "hierophant": "cards/card_hierophant.jpg", "lovers": "cards/card_lovers.jpg", "chariot": "cards/card_chariot.jpg", "strength": "cards/card_strength.jpg", "hermit": "cards/card_hermit.jpg", "wheel": "cards/card_wheel.jpg", "justice": "cards/card_justice.jpg", "hanged": "cards/card_hanged.jpg", "death": "cards/card_death.jpg", "temperance": "cards/card_temperance.jpg", "devil": "cards/card_devil.jpg", "tower": "cards/card_tower.jpg", "star": "cards/card_star.jpg", "moon": "cards/card_moon.jpg", "sun": "cards/card_sun.jpg", "judgement": "cards/card_judgement.jpg", "world": "cards/card_world.jpg", "cups_ace": "cards/card_cups_ace.jpg", "cups_2": "cards/card_cups_2.jpg", "cups_3": "cards/card_cups_3.jpg", "cups_4": "cards/card_cups_4.jpg", "cups_5": "cards/card_cups_5.jpg", "cups_6": "cards/card_cups_6.jpg", "cups_7": "cards/card_cups_7.jpg", "cups_8": "cards/card_cups_8.jpg", "cups_9": "cards/card_cups_9.jpg", "cups_10": "cards/card_cups_10.jpg", "cups_page": "cards/card_cups_page.jpg", "cups_knight": "cards/card_cups_knight.jpg", "cups_queen": "cards/card_cups_queen.jpg", "cups_king": "cards/card_cups_king.jpg", "wands_ace": "cards/card_wands_ace.jpg", "wands_2": "cards/card_wands_2.jpg", "wands_3": "cards/card_wands_3.jpg", "wands_4": "cards/card_wands_4.jpg", "wands_5": "cards/card_wands_5.jpg", "wands_6": "cards/card_wands_6.jpg", "wands_7": "cards/card_wands_7.jpg", "wands_8": "cards/card_wands_8.jpg", "wands_9": "cards/card_wands_9.jpg", "wands_10": "cards/card_wands_10.jpg", "wands_page": "cards/card_wands_page.jpg", "wands_knight": "cards/card_wands_knight.jpg", "wands_queen": "cards/card_wands_queen.jpg", "wands_king": "cards/card_wands_king.jpg", "swords_ace": "cards/card_swords_ace.jpg", "swords_2": "cards/card_swords_2.jpg", "swords_3": "cards/card_swords_3.jpg", "swords_4": "cards/card_swords_4.jpg", "swords_5": "cards/card_swords_5.jpg", "swords_6": "cards/card_swords_6.jpg", "swords_7": "cards/card_swords_7.jpg", "swords_8": "cards/card_swords_8.jpg", "swords_9": "cards/card_swords_9.jpg", "swords_10": "cards/card_swords_10.jpg", "swords_page": "cards/card_swords_page.jpg", "swords_knight": "cards/card_swords_knight.jpg", "swords_queen": "cards/card_swords_queen.jpg", "swords_king": "cards/card_swords_king.jpg", "back": "cards/card_back.jpg", "pentacles_ace": "cards/card_pentacles_ace.jpg", "pentacles_2": "cards/card_pentacles_2.jpg", "pentacles_3": "cards/card_pentacles_3.jpg", "pentacles_4": "cards/card_pentacles_4.jpg", "pentacles_5": "cards/card_pentacles_5.jpg", "pentacles_6": "cards/card_pentacles_6.jpg", "pentacles_7": "cards/card_pentacles_7.jpg", "pentacles_8": "cards/card_pentacles_8.jpg", "pentacles_9": "cards/card_pentacles_9.jpg", "pentacles_10": "cards/card_pentacles_10.jpg", "pentacles_page": "cards/card_pentacles_page.jpg", "pentacles_knight": "cards/card_pentacles_knight.jpg", "pentacles_queen": "cards/card_pentacles_queen.jpg", "pentacles_king": "cards/card_pentacles_king.jpg" };
   var DECK = [
     { "id": "fool", "name": "\u0414\u0443\u0440\u0430\u043A", "img": "cards/card_fool.jpg", "hint": "\u043D\u0430\u0447\u0430\u043B\u043E \u043F\u0443\u0442\u0438", "meaning": "\u041F\u0435\u0440\u0435\u0434 \u0432\u0430\u043C\u0438 \u0447\u0438\u0441\u0442\u044B\u0439 \u043B\u0438\u0441\u0442. \u041D\u0435 \u0436\u0434\u0438\u0442\u0435 \u0433\u0430\u0440\u0430\u043D\u0442\u0438\u0439 \u0438 \u0434\u043E\u043B\u0433\u0438\u0445 \u0440\u0430\u0441\u0447\u0451\u0442\u043E\u0432: \u0448\u0430\u0433\u043D\u0438\u0442\u0435 \u0432 \u043D\u043E\u0432\u043E\u0435 \u0441 \u043B\u0451\u0433\u043A\u0438\u043C \u0441\u0435\u0440\u0434\u0446\u0435\u043C." },
@@ -268,7 +268,7 @@
     ["\u0414\u0443\u0440\u0430\u043A", "\u0412\u0430\u0448\u0430 \u0441\u0438\u043B\u0430 \u2014 \u0441\u0432\u043E\u0431\u043E\u0434\u0430: \u0432\u044B \u043D\u0435 \u0431\u043E\u0438\u0442\u0435\u0441\u044C \u043D\u0430\u0447\u0438\u043D\u0430\u0442\u044C \u0441 \u0447\u0438\u0441\u0442\u043E\u0433\u043E \u043B\u0438\u0441\u0442\u0430, \u0438 \u044D\u0442\u043E \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442 \u0432\u0430\u043C \u043D\u043E\u0432\u044B\u0435 \u0434\u043E\u0440\u043E\u0433\u0438."]
   ];
 
-  // connectors/yesno.js
+  // site/connectors/yesno.js
   var YES = "yes";
   var NO = "no";
   var WAIT = "wait";
@@ -373,7 +373,7 @@
     return VERDICT[id] || WAIT;
   }
 
-  // connectors/ground.js
+  // site/connectors/ground.js
   var GROUND = {
     fool: "\u0412\u0441\u0451 \u043C\u043E\u0436\u043D\u043E \u043D\u0430\u0447\u0430\u0442\u044C \u0437\u0430\u043D\u043E\u0432\u043E: \u043E\u043F\u044B\u0442\u0430 \u043D\u0435\u0442, \u0437\u0430\u0442\u043E \u043D\u0435\u0442 \u0438 \u0433\u0440\u0443\u0437\u0430 \u043F\u0440\u043E\u0448\u043B\u044B\u0445 \u043E\u0448\u0438\u0431\u043E\u043A. \u0428\u0430\u0433\u043D\u0438\u0442\u0435 \u043F\u0440\u044F\u043C\u043E \u0441\u0435\u0439\u0447\u0430\u0441 \u2014 \u0433\u0430\u0440\u0430\u043D\u0442\u0438\u0439 \u043D\u0438\u043A\u0442\u043E \u043D\u0435 \u0434\u0430\u0441\u0442, \u043D\u043E \u0438 \u0437\u0430\u043F\u0440\u0435\u0442\u043E\u0432 \u0442\u043E\u0436\u0435 \u043D\u0435\u0442.",
     mag: "\u041D\u0443\u0436\u043D\u044B\u0435 \u043D\u0430\u0432\u044B\u043A\u0438, \u0441\u043B\u043E\u0432\u0430 \u0438 \u0441\u0432\u044F\u0437\u0438 \u0443\u0436\u0435 \u0443 \u0432\u0430\u0441 \u043D\u0430 \u0440\u0443\u043A\u0430\u0445. \u041E\u0441\u0442\u0430\u043B\u043E\u0441\u044C \u043F\u0435\u0440\u0435\u0441\u0442\u0430\u0442\u044C \u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C\u0441\u044F \u0438 \u0441\u0434\u0435\u043B\u0430\u0442\u044C \u043F\u0435\u0440\u0432\u043E\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435.",
@@ -455,7 +455,7 @@
     pentacles_king: "\u0427\u0435\u043B\u043E\u0432\u0435\u043A, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u0441\u0442\u0440\u043E\u0438\u043B \u0441\u0432\u043E\u0451 \u0434\u0435\u043B\u043E \u0438 \u0443\u043C\u0435\u0435\u0442 \u0435\u0433\u043E \u0434\u0435\u0440\u0436\u0430\u0442\u044C. \u041A \u043D\u0435\u043C\u0443 \u0438\u0434\u0443\u0442 \u0441 \u043F\u043B\u0430\u043D\u043E\u043C \u0438 \u0446\u0438\u0444\u0440\u0430\u043C\u0438 \u2014 \u044D\u043C\u043E\u0446\u0438\u0438 \u0432 \u0440\u0430\u0441\u0447\u0451\u0442 \u043D\u0435 \u0431\u0435\u0440\u0451\u0442."
   };
 
-  // connectors/topic.js
+  // site/connectors/topic.js
   var stems = (list) => new RegExp(`(?<![\u0430-\u044F\u0451])(?:${list})`);
   var LOVE = stems("\u043B\u044E\u0431\u043B|\u043B\u044E\u0431\u0432|\u043B\u044E\u0431\u0438\u043C|\u043B\u044E\u0431\u0438\u0442|\u043B\u044E\u0431\u043E\u0432|\u0432\u043B\u044E\u0431|\u043E\u0442\u043D\u043E\u0448|\u043C\u0443\u0436|\u0436\u0435\u043D(?:\u0430|\u044B|\u0435|\u0443|\u043E\u0439|\u0449\u0438\u043D|\u0438\u0445|\u0430\u0442|\u0438\u0442|\u0438\u0441\u044C)|\u043F\u0430\u0440\u043D|\u0434\u0435\u0432\u0443\u0448\u043A|\u0441\u0432\u0430\u0434\u044C\u0431|\u0437\u0430\u043C\u0443\u0436|\u0440\u043E\u043C\u0430\u043D|\u0441\u0435\u043C\u044C(?:\u044F|\u0438|\u044E|\u0435\u0439|\u0451\u0439)|\u0441\u0435\u043C\u0435\u0439\u043D|\u0441\u0435\u0440\u0434\u0446|\u0441\u0432\u0438\u0434\u0430\u043D|\u0440\u0430\u0441\u0441\u0442\u0430\u0432|\u0440\u0430\u0437\u0432\u043E\u0434|\u0440\u0435\u0432\u043D|\u0431\u044B\u0432\u0448|\u0447\u0443\u0432\u0441\u0442\u0432|\u0432\u0435\u0440\u043D\u0443|\u0432\u0435\u0440\u043D\u0451\u0442|\u0432\u0435\u0440\u043D\u0435\u0442\u0441\u044F|\u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F|\u043D\u0430\u043F\u0438\u0448\u0435\u0442|\u043F\u043E\u0437\u0432\u043E\u043D|\u0431\u0440\u043E\u0441\u0438\u0442|\u0438\u0437\u043C\u0435\u043D");
   var WORK = stems("(?:\u043F\u043E\u0434|\u0431\u0435\u0437|\u043F\u0435\u0440\u0435)?\u0440\u0430\u0431\u043E\u0442|\u043A\u0430\u0440\u044C\u0435\u0440|\u0431\u0438\u0437\u043D\u0435\u0441|\u043F\u0440\u043E\u0435\u043A\u0442|\u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438|\u0441\u0442\u0430\u0440\u0442\u0430\u043F|\u0437\u0430\u043F\u0443\u0441\u043A|\u043A\u043B\u0438\u0435\u043D\u0442|\u0437\u0430\u043A\u0430\u0437\u0447\u0438\u043A|\u0441\u0430\u0439\u0442|\u043A\u043E\u043C\u043F\u0430\u043D\u0438|\u043E\u0444\u0438\u0441|\u043D\u0430\u0447\u0430\u043B\u044C\u043D|\u0440\u0443\u043A\u043E\u0432\u043E\u0434|\u0443\u0432\u043E\u043B|\u043A\u043E\u043B\u043B\u0435\u0433|\u0434\u043E\u043B\u0436\u043D\u043E\u0441\u0442|\u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043E\u0432|\u0432\u0430\u043A\u0430\u043D\u0441|\u0443\u0447\u0435\u0431|\u0443\u0447\u0451\u0431|\u044D\u043A\u0437\u0430\u043C\u0435\u043D");
@@ -678,7 +678,7 @@ ${lean}` : lean;
     };
   }
 
-  // connectors/asks.js
+  // site/connectors/asks.js
   var PREPARED = {
     "\u043A\u0430\u043A \u043C\u043D\u0435 \u043F\u043E\u0441\u0442\u0443\u043F\u0438\u0442\u044C": "act",
     "\u0447\u0442\u043E \u043C\u0435\u043D\u044F \u0436\u0434\u0435\u0442": "ahead",
@@ -1453,7 +1453,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     return line || "";
   }
 
-  // connectors/echo.js
+  // site/connectors/echo.js
   var WORD = /[а-яёa-z0-9]+/gi;
   function wordsOf(text) {
     return String(text || "").toLowerCase().replace(/ё/g, "\u0435").match(WORD)?.filter((word) => word.length >= 2) || [];
@@ -1496,7 +1496,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     return blocks.join("\n\n");
   }
 
-  // connectors/synthesis.js
+  // site/connectors/synthesis.js
   var BY_ID = Object.fromEntries(DECK.map((card) => [card.id, card]));
   var ALIAS = { magician: "mag" };
   var TONE = { yes: 1, wait: 0, no: -1 };
@@ -2031,7 +2031,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     ].filter(Boolean).join("\n\n"));
   }
 
-  // connectors/hexagrams.js
+  // site/connectors/hexagrams.js
   var TRI = {
     qian: "111",
     dui: "110",
@@ -2309,7 +2309,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     return `<svg class="hex-face" viewBox="0 0 80 96" aria-hidden="true"><rect class="hex-bg" x="3" y="3" width="74" height="90" rx="5"/><rect class="hex-in" x="7" y="7" width="66" height="82" rx="3"/>${parts}${n}</svg>`;
   }
 
-  // connectors/runes.js
+  // site/connectors/runes.js
   var FUTHARK = [
     { n: 1, id: "fehu", mark: "\u16A0", name: "\u0424\u0435\u0445\u0443", hint: "\u043F\u0440\u0438\u0445\u043E\u0434", how: "\u0447\u0435\u0440\u0435\u0437 \u043F\u0440\u0438\u0445\u043E\u0434", tone: "yes", meaning: "\u0414\u043E\u0431\u0440\u043E \u0443\u0436\u0435 \u0441\u0430\u043C\u043E \u0438\u0434\u0451\u0442 \u043A \u0432\u0430\u0448\u0435\u0439 \u0440\u0443\u043A\u0435. \u0415\u0433\u043E \u0432\u0438\u0434\u043D\u043E \u0432 \u0432\u043E\u0440\u043E\u0442\u0430\u0445, \u0430 \u043D\u0435 \u0433\u0434\u0435-\u0442\u043E \u0432 \u043B\u0435\u0441\u0443, \u0438 \u0433\u043D\u0430\u0442\u044C\u0441\u044F \u0437\u0430 \u043D\u0438\u043C \u043D\u0435\u0437\u0430\u0447\u0435\u043C: \u043E\u043D\u043E \u0441\u0442\u043E\u0438\u0442 \u0443 \u043F\u043E\u0440\u043E\u0433\u0430.\n\n\u041F\u0440\u043E\u0441\u0442\u044B\u043C\u0438 \u0441\u043B\u043E\u0432\u0430\u043C\u0438: \u0432\u0430\u0441 \u0443\u0436\u0435 \u0437\u043E\u0432\u0443\u0442, \u0438\u043B\u0438 \u0432\u0430\u043C \u0443\u0436\u0435 \u0447\u0442\u043E-\u0442\u043E \u043F\u0440\u043E\u0442\u044F\u043D\u0443\u043B\u0438. \u0412\u043E\u0437\u044C\u043C\u0438\u0442\u0435 \u0442\u043E, \u0447\u0442\u043E \u043B\u0435\u0436\u0438\u0442 \u043F\u0435\u0440\u0435\u0434 \u0432\u0430\u043C\u0438, \u043F\u043E\u043A\u0430 \u044D\u0442\u043E \u043D\u0435 \u0437\u0430\u0431\u0440\u0430\u043B\u0438. \u041E\u0445\u043E\u0442\u0438\u0442\u044C\u0441\u044F \u0438 \u0432\u044B\u0431\u0438\u0432\u0430\u0442\u044C \u0434\u0432\u0435\u0440\u044C \u0441\u0435\u0439\u0447\u0430\u0441 \u043D\u0435 \u043D\u0443\u0436\u043D\u043E.", a: "\u0412\u043E\u0437\u044C\u043C\u0438\u0442\u0435 \u0442\u043E, \u0447\u0442\u043E \u0432\u0430\u043C \u0443\u0436\u0435 \u043F\u0440\u043E\u0442\u044F\u043D\u0443\u043B\u0438, \u0438 \u043D\u0435 \u043F\u0440\u043E\u0441\u0438\u0442\u0435 \u0441\u0440\u0430\u0437\u0443 \u0431\u043E\u043B\u044C\u0448\u0435\u0433\u043E." },
     { n: 2, id: "uruz", mark: "\u16A2", name: "\u0423\u0440\u0443\u0437", hint: "\u0441\u0438\u043B\u0430", how: "\u0447\u0435\u0440\u0435\u0437 \u0441\u0438\u043B\u0443", tone: "yes", meaning: "\u0413\u043B\u0443\u0445\u0430\u044F \u0441\u0438\u043B\u0430 \u043F\u043E\u0434\u043D\u0438\u043C\u0430\u0435\u0442 \u0437\u0435\u043C\u043B\u044E \u0438 \u043D\u0435 \u0441\u043B\u0443\u0448\u0430\u0435\u0442 \u0443\u0433\u043E\u0432\u043E\u0440\u043E\u0432. \u041D\u0430 \u043D\u0435\u0451 \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0442\u043E, \u0447\u0442\u043E \u0432\u044B \u0434\u0435\u043B\u0430\u0435\u0442\u0435 \u0441\u0430\u043C\u0438: \u0432\u0430\u0448 \u0448\u0430\u0433, \u0432\u0430\u0448\u0430 \u0442\u044F\u0436\u0435\u0441\u0442\u044C, \u0432\u0430\u0448\u0435 \u0443\u0441\u0438\u043B\u0438\u0435.\n\n\u041F\u0440\u043E\u0441\u0442\u044B\u043C\u0438 \u0441\u043B\u043E\u0432\u0430\u043C\u0438: \u0440\u0430\u0437\u0433\u043E\u0432\u043E\u0440\u0430\u043C\u0438 \u044D\u0442\u043E \u043D\u0435 \u0441\u0434\u0432\u0438\u043D\u0443\u0442\u044C. \u0421\u0434\u0432\u0438\u043D\u0443\u0442\u044C \u044D\u0442\u043E \u043C\u043E\u0436\u043D\u043E \u0442\u043E\u043B\u044C\u043A\u043E \u0441\u043E\u0431\u0441\u0442\u0432\u0435\u043D\u043D\u044B\u043C \u0443\u0441\u0438\u043B\u0438\u0435\u043C: \u043F\u043E\u0434\u043D\u044F\u0442\u044C \u0442\u044F\u0436\u0435\u0441\u0442\u044C \u0438 \u0441\u0434\u0435\u043B\u0430\u0442\u044C \u043E\u0434\u0438\u043D \u0442\u0440\u0443\u0434\u043D\u044B\u0439 \u0448\u0430\u0433.", a: "\u0421\u0434\u0435\u043B\u0430\u0439\u0442\u0435 \u043E\u0434\u0438\u043D \u0442\u044F\u0436\u0451\u043B\u044B\u0439 \u0448\u0430\u0433 \u0441\u0430\u043C\u0438 \u0438 \u043D\u0435 \u0436\u0434\u0438\u0442\u0435, \u043F\u043E\u043A\u0430 \u0432\u0430\u0441 \u043F\u043E\u0434\u0442\u043E\u043B\u043A\u043D\u0443\u0442." },
@@ -2464,7 +2464,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     return `<svg class="rune-face" viewBox="0 0 80 98" aria-hidden="true"><path class="rune-bg" d="${STONE}"/><path class="rune-lit" d="${STONE_LIT}"/>${cut}</svg>`;
   }
 
-  // connectors/arkanum.js
+  // site/connectors/arkanum.js
   var BY_ID4 = Object.fromEntries(DECK.map((card) => [card.id, card]));
   var PAINTED = {
     fool: "fool",
@@ -2835,7 +2835,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     return [`${title}${place2} \u2014 ${card.hint}.`, step].filter(Boolean).join("\n\n");
   }
 
-  // connectors/audio.js
+  // site/connectors/audio.js
   var LOOPS = {
     hall: "assets/music/hall.wav",
     dawn: "assets/music/dawn.wav",
@@ -3139,7 +3139,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     };
   }
 
-  // connectors/decks.js
+  // site/connectors/decks.js
   var MAJORS = [
     { id: "fool", name: "\u0414\u0443\u0440\u0430\u043A", sky: "\u0412\u043E\u0437\u0434\u0443\u0445", line: "\u0428\u0430\u0433 \u0435\u0449\u0451 \u043D\u0435 \u0441\u0442\u0430\u043B \u0434\u043E\u0440\u043E\u0433\u043E\u0439." },
     { id: "magician", name: "\u041C\u0430\u0433", sky: "\u041C\u0435\u0440\u043A\u0443\u0440\u0438\u0439", line: "\u0412\u0441\u0451 \u043D\u0443\u0436\u043D\u043E\u0435 \u0443\u0436\u0435 \u043B\u0435\u0436\u0438\u0442 \u043D\u0430 \u0441\u0442\u043E\u043B\u0435." },
@@ -3220,7 +3220,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     return MAJORS.filter((card) => !skip.has(card.id));
   }
 
-  // connectors/haptics.js
+  // site/connectors/haptics.js
   var BUZZ = {
     tap: 8,
     toss: [8, 40, 14],
@@ -3252,7 +3252,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     }
   }
 
-  // connectors/legal.js
+  // site/connectors/legal.js
   var OPERATOR = {
     name: "",
     email: "kedra.108@yandex.ru"
@@ -3380,7 +3380,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     };
   }
 
-  // connectors/heroes.js
+  // site/connectors/heroes.js
   var QUESTION_ROLES = ["\u0421\u0443\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u0430", "\u0427\u0442\u043E \u0434\u0435\u043B\u0430\u0442\u044C", "\u041A \u0447\u0435\u043C\u0443 \u0438\u0434\u0451\u0442"];
   var HEROES = [
     {
@@ -3611,7 +3611,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     return sizes[at] || sizes[hero2?.defaultSize ?? 0] || sizes[0] || null;
   }
 
-  // connectors/push.js
+  // site/connectors/push.js
   var PREFS_KEY = "tri_okna_push";
   function isoDay(date = /* @__PURE__ */ new Date()) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -3737,7 +3737,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     }
   }
 
-  // connectors/astrology.js
+  // site/connectors/astrology.js
   var SIGNS2 = [
     { id: "aries", name: "\u041E\u0432\u0435\u043D", major: "emperor", start: [3, 21], end: [4, 19] },
     { id: "taurus", name: "\u0422\u0435\u043B\u0435\u0446", major: "hierophant", start: [4, 20], end: [5, 20] },
@@ -3822,7 +3822,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     };
   }
 
-  // connectors/sky-today.js
+  // site/connectors/sky-today.js
   var RAD = Math.PI / 180;
   var norm = (deg) => (deg % 360 + 360) % 360;
   var sin = (deg) => Math.sin(deg * RAD);
@@ -3952,7 +3952,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     };
   }
 
-  // connectors/outcome.js
+  // site/connectors/outcome.js
   var ASK_AFTER_DAYS = 3;
   var ASK_WITHIN_DAYS = 60;
   var LATER_DAYS = 3;
@@ -4006,7 +4006,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     return stats;
   }
 
-  // connectors/month.js
+  // site/connectors/month.js
   var MONTH_DAYS = 30;
   var MONTH_MIN_CARDS = 5;
   var BY_ID6 = Object.fromEntries(DECK.map((card) => [card.id, card]));
@@ -4088,7 +4088,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     return lines;
   }
 
-  // connectors/moon.js
+  // site/connectors/moon.js
   var norm2 = (deg) => (deg % 360 + 360) % 360;
   var LOC2 = ["\u041E\u0432\u043D\u0435", "\u0422\u0435\u043B\u044C\u0446\u0435", "\u0411\u043B\u0438\u0437\u043D\u0435\u0446\u0430\u0445", "\u0420\u0430\u043A\u0435", "\u041B\u044C\u0432\u0435", "\u0414\u0435\u0432\u0435", "\u0412\u0435\u0441\u0430\u0445", "\u0421\u043A\u043E\u0440\u043F\u0438\u043E\u043D\u0435", "\u0421\u0442\u0440\u0435\u043B\u044C\u0446\u0435", "\u041A\u043E\u0437\u0435\u0440\u043E\u0433\u0435", "\u0412\u043E\u0434\u043E\u043B\u0435\u0435", "\u0420\u044B\u0431\u0430\u0445"];
   var MONTHS2 = ["\u044F\u043D\u0432\u0430\u0440\u044F", "\u0444\u0435\u0432\u0440\u0430\u043B\u044F", "\u043C\u0430\u0440\u0442\u0430", "\u0430\u043F\u0440\u0435\u043B\u044F", "\u043C\u0430\u044F", "\u0438\u044E\u043D\u044F", "\u0438\u044E\u043B\u044F", "\u0430\u0432\u0433\u0443\u0441\u0442\u0430", "\u0441\u0435\u043D\u0442\u044F\u0431\u0440\u044F", "\u043E\u043A\u0442\u044F\u0431\u0440\u044F", "\u043D\u043E\u044F\u0431\u0440\u044F", "\u0434\u0435\u043A\u0430\u0431\u0440\u044F"];
@@ -4203,7 +4203,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     };
   }
 
-  // connectors/spreads.js
+  // site/connectors/spreads.js
   function shuffle3(list, random) {
     const copy = [...list];
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -4340,7 +4340,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     return { title: "\u0427\u0442\u043E \u0437\u043D\u0430\u0447\u0438\u0442 \u044D\u0442\u043E\u0442 \u0440\u0430\u0441\u043A\u043B\u0430\u0434", lead: parts.join(" ") };
   }
 
-  // connectors/unlocks.js
+  // site/connectors/unlocks.js
   var STORAGE_KEY = "tri-okna-unlocks";
   function createUnlocks({ storage, payments: payments2 } = {}) {
     const memory = storage ?? /* @__PURE__ */ new Map();
@@ -4391,7 +4391,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     };
   }
 
-  // connectors/purchases.js
+  // site/connectors/purchases.js
   var WALLET_KEY = "tri_okna_wallet";
   var PACK_SPREADS = 3;
   var REGULAR = { spreads: 10, follow: 5 };
@@ -4512,7 +4512,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     };
   }
 
-  // store.js
+  // site/store.js
   var SESSION = "tri_okna_account";
   function rememberAccount(account) {
     sessionStorage.setItem(SESSION, JSON.stringify({
@@ -4578,7 +4578,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     }
   }
 
-  // app.js
+  // site/app.js
   var stage = document.querySelector("#stage");
   var lightbox = document.querySelector("#lbox");
   var audio = createAudioBus();
@@ -5317,7 +5317,8 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
         title: spread.reading.title,
         lead: spread.reading.lead,
         items: spread.reading.items || [],
-        note: spread.reading.note || ""
+        note: spread.reading.note || "",
+        voiceMiss: Boolean(spread.reading.voiceMiss)
       },
       tell: spread.tell || 0
     };
@@ -5332,6 +5333,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     const reading = { ...entry.reading || { title: "\u041A\u0430\u0440\u0442\u044B \u043E\u0442\u0432\u0435\u0442\u0438\u043B\u0438", lead: "", items: [] } };
     if (entry.speech) reading.speech = entry.speech;
     if (entry.reading?.voiced) reading.voiced = true;
+    if (entry.reading?.voiceMiss) reading.voiceMiss = true;
     return {
       id: laid.some((item) => item.card?.lines) ? "hexagram" : laid.some((item) => item.card?.kind === "rune") ? "runes" : void 0,
       cards: laid,
@@ -5457,6 +5459,32 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     }
     return false;
   }
+  var VOICE_MISS_NOTE = "\u041D\u0435\u0431\u043E\u043B\u044C\u0448\u0430\u044F \u0442\u0435\u0445\u043D\u0438\u0447\u0435\u0441\u043A\u0430\u044F \u0437\u0430\u043C\u0438\u043D\u043A\u0430. \u041A\u0430\u0440\u0442\u044B \u0434\u0430\u043B\u0438 \u043E\u0442\u0432\u0435\u0442, \u043D\u043E \u0431\u0435\u0437 \u0440\u0430\u0437\u044A\u044F\u0441\u043D\u0435\u043D\u0438\u044F \u0442\u0430\u0440\u043E\u043B\u043E\u0433\u0430. \u0412 \u0441\u0447\u0451\u0442 \u043E\u0442\u0432\u0435\u0442 \u043D\u0435 \u0438\u0434\u0451\u0442 \u2014 \u043C\u043E\u0436\u0435\u0442\u0435 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441 \u043F\u043E\u0437\u0436\u0435.";
+  async function serverReachable() {
+    if (!navigator.onLine) return false;
+    try {
+      const res = await fetch("/api/ping", { cache: "no-store" });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+  async function afterVoiceFail(spread, reason) {
+    if (reason === "upstream" || reason === "no-key") {
+      spread.reading.voiceMiss = true;
+      return;
+    }
+    if (reason !== "network" || !spread.seat?.ticket || !spread.seat.account) return;
+    if (await serverReachable()) {
+      postJson("/api/release", {
+        store: spread.seat.account.store,
+        token: spread.seat.account.token,
+        ticket: spread.seat.ticket
+      }).catch(() => {
+      });
+      spread.reading.voiceMiss = true;
+    }
+  }
   function askVoice(spread) {
     if (!spread?.reading || spread.voiceAsked || spread.reading.voiced || spread.reading.speech) return;
     const person = hero();
@@ -5479,12 +5507,17 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
       payload.token = spread.seat.account.token;
       payload.ticket = spread.seat.ticket;
     }
-    postJson("/api/reading", payload).then((data) => {
+    postJson("/api/reading", payload).then(async (data) => {
       spread.reading.pending = false;
-      if (data?.ok) applyVoiceReading(spread, data);
+      if (data?.ok) {
+        applyVoiceReading(spread, data);
+      } else {
+        await afterVoiceFail(spread, data?.reason || "unknown");
+      }
       if (state.spread === spread && state.screen === "table") render();
-    }).catch(() => {
+    }).catch(async () => {
       spread.reading.pending = false;
+      await afterVoiceFail(spread, "network");
       if (state.spread === spread && state.screen === "table") render();
     });
   }
@@ -7180,6 +7213,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     const openHead = spread && person.spreadId === "hexagram" ? `<div class="cast-block">${castKickerHtml(spread)}${asked}</div>` : asked;
     const after = spread ? opened ? `${openHead}
         ${readingHtml(spread.reading, person, spread)}
+        ${spread.reading.voiceMiss && !voiceWait ? `<p class="voice-miss" role="status">${escapeHtml(VOICE_MISS_NOTE)}</p>` : ""}
         ${voiceWait ? "" : threadHtml(spread, person)}
         ${resetHtml(person)}` : person.spreadId === "hexagram" ? `<div class="cast-block">
             ${castKickerHtml(spread)}

@@ -131,6 +131,17 @@ def handle_spread(body):
     return ledger().authorize(account, body.get("tz"))
 
 
+def handle_release(body):
+    """Голос таролога не дошёл из-за нашего сбоя — возвращаем расклад в лимит."""
+    account, reason = identity(body)
+    if reason:
+        return {"ok": False, "reason": reason}
+    ticket = body.get("ticket") if isinstance(body.get("ticket"), str) else ""
+    if not ticket:
+        return {"ok": False, "reason": "bad-ticket"}
+    return {"ok": True, "released": bool(ledger().release(account, ticket))}
+
+
 LOCAL_TRIAL = "local-trial"
 MODEL_ERRORS = (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError, TimeoutError, ValueError, OSError)
 
@@ -201,10 +212,13 @@ def handle_reading(body, complete, key, host="", headers=None, spare=None):
         return {"ok": False, "reason": gate}
     if not key:
         ledger().finish_voice(ticket, False)
+        ledger().release(account, ticket)
         return {"ok": False, "reason": "no-key"}
     out = ask_voice(lambda fn, tries: voice.reading(body, fn, tries=tries), complete, spare)
     if not out:
         ledger().finish_voice(ticket, False)
+        # Голос не вышел по нашей вине — расклад в счёт не идёт.
+        ledger().release(account, ticket)
         return {"ok": False, "reason": "upstream"}
     ledger().finish_voice(ticket, True)
     return out
@@ -308,11 +322,16 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/push/key":
             self.answer(200, {"ok": True, "key": PUSH.public_key} if PUSH else {"ok": False})
             return
+        if path == "/api/ping":
+            # Лёгкая проверка «сервер на связи» — для клиента, чтобы отличить
+            # наш сбой от пропавшего интернета у пользователя.
+            self.answer(200, {"ok": True})
+            return
         super().do_GET()
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path not in ("/api/quota", "/api/spread", "/api/reading", "/api/followup", *PUSH_ROUTES):
+        if path not in ("/api/quota", "/api/spread", "/api/release", "/api/reading", "/api/followup", *PUSH_ROUTES):
             self.send_error(404)
             return
         length = int(self.headers.get("Content-Length") or 0)
@@ -335,6 +354,9 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if path == "/api/spread":
             self.answer(200, handle_spread(body))
+            return
+        if path == "/api/release":
+            self.answer(200, handle_release(body))
             return
         spare = live_spare()
         if path == "/api/followup":

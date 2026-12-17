@@ -868,6 +868,7 @@ function entryFor(spread) {
       lead: spread.reading.lead,
       items: spread.reading.items || [],
       note: spread.reading.note || "",
+      voiceMiss: Boolean(spread.reading.voiceMiss),
     },
     tell: spread.tell || 0,
   }
@@ -883,6 +884,7 @@ function spreadFromEntry(entry) {
   const reading = { ...(entry.reading || { title: "Карты ответили", lead: "", items: [] }) }
   if (entry.speech) reading.speech = entry.speech
   if (entry.reading?.voiced) reading.voiced = true
+  if (entry.reading?.voiceMiss) reading.voiceMiss = true
   return {
     id: laid.some((item) => item.card?.lines) ? "hexagram" : laid.some((item) => item.card?.kind === "rune") ? "runes" : undefined,
     cards: laid,
@@ -1011,6 +1013,41 @@ function applyVoiceReading(spread, data) {
   return false
 }
 
+const VOICE_MISS_NOTE = "Небольшая техническая заминка. Карты дали ответ, но без разъяснения таролога. В счёт ответ не идёт — можете повторить запрос позже."
+
+async function serverReachable() {
+  if (!navigator.onLine) return false
+  try {
+    const res = await fetch("/api/ping", { cache: "no-store" })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+async function afterVoiceFail(spread, reason) {
+  // reason: ответ сервера или "network", когда запрос не дошёл вовсе.
+  if (reason === "upstream" || reason === "no-key") {
+    // Сервер на связи, а голос не вышел — сбой на нашей стороне.
+    // Лимит уже вернул сервер; заметка честно говорит об этом пользователю.
+    spread.reading.voiceMiss = true
+    return
+  }
+  if (reason !== "network" || !spread.seat?.ticket || !spread.seat.account) return
+  if (await serverReachable()) {
+    // Запрос к тарологу не прошёл, а сервер жив — сбой на нашей стороне:
+    // возвращаем расклад в лимит (идемпотентно: повторный вызов безвреден).
+    postJson("/api/release", {
+      store: spread.seat.account.store,
+      token: spread.seat.account.token,
+      ticket: spread.seat.ticket,
+    }).catch(() => {})
+    spread.reading.voiceMiss = true
+  }
+  // Сервер не отвечает и на лёгкий пинг — скорее всего сеть у пользователя.
+  // Заметку не показываем: это не наша вина, лимит сохраняется.
+}
+
 function askVoice(spread) {
   if (!spread?.reading || spread.voiceAsked || spread.reading.voiced || spread.reading.speech) return
   const person = hero()
@@ -1033,12 +1070,17 @@ function askVoice(spread) {
     payload.token = spread.seat.account.token
     payload.ticket = spread.seat.ticket
   }
-  postJson("/api/reading", payload).then((data) => {
+  postJson("/api/reading", payload).then(async (data) => {
     spread.reading.pending = false
-    if (data?.ok) applyVoiceReading(spread, data)
+    if (data?.ok) {
+      applyVoiceReading(spread, data)
+    } else {
+      await afterVoiceFail(spread, data?.reason || "unknown")
+    }
     if (state.spread === spread && state.screen === "table") render()
-  }).catch(() => {
+  }).catch(async () => {
     spread.reading.pending = false
+    await afterVoiceFail(spread, "network")
     if (state.spread === spread && state.screen === "table") render()
   })
 }
@@ -2843,6 +2885,7 @@ function renderTable() {
     ? (opened
       ? `${openHead}
         ${readingHtml(spread.reading, person, spread)}
+        ${spread.reading.voiceMiss && !voiceWait ? `<p class="voice-miss" role="status">${escapeHtml(VOICE_MISS_NOTE)}</p>` : ""}
         ${voiceWait ? "" : threadHtml(spread, person)}
         ${resetHtml(person)}`
       : person.spreadId === "hexagram"

@@ -163,13 +163,18 @@ class Ledger:
         with self.lock:
             data = self._load()
             row = data["tickets"].get(ticket)
-            day = row.get("day") if isinstance(row, dict) else None
+            if not isinstance(row, dict) or row.get("account") != account:
+                # Неизвестный, чужой или уже возвращённый тикет:
+                # счётчик не трогаем — иначе один расклад вернуть дважды.
+                return False
+            day = row.get("day")
             key = f"{account}|{day}" if day else self._key(account, self._zone(data, account, None))
             used = int(data["accounts"].get(key) or 0)
             if used > 0:
                 data["accounts"][key] = used - 1
             data["tickets"].pop(ticket, None)
             self._save(data)
+            return True
 
     def _key(self, account, zone=MOSCOW):
         return f"{account}|{self.day(zone)}"
