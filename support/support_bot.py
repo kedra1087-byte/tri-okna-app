@@ -254,6 +254,10 @@ def main():
                                               errors="replace")
                         break
             body_text = re.sub(r"<[^>]+>", " ", html)
+        elif "<" in body_text and ">" in body_text and re.search(r"<[a-z!/][^>]*>",
+                                                                body_text, re.I):
+            # письмо целиком в HTML без текстовой части — тоже чистим теги
+            body_text = re.sub(r"<[^>]+>", " ", body_text)
 
         cat = classify(subject + "\n" + body_text, templates["categories"])
         cat_id = cat["id"] if cat else "fallback"
