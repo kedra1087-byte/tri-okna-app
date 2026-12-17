@@ -223,6 +223,10 @@ def main():
         msg_id = decode_header(msg.get("Message-ID", ""))
         if msg_id and msg_id in done_ids:
             return
+        if msg_id and not args.dry_run:
+            # сразу помечаем как обработанное — иначе каждый прогон
+            # отвечает на одно и то же письмо заново
+            done_ids.add(msg_id)
         frm_raw = decode_header(msg.get("From", ""))
         frm = email.utils.parseaddr(frm_raw)[1].lower()
         if frm == secrets["login"].lower():
