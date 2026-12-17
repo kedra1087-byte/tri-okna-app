@@ -112,13 +112,16 @@ def classify(body_text, categories):
     return best
 
 
-def build_reply(category, fallback, signature, subject, msg_id):
+def build_reply(category, fallback, signature, raw_subject, msg_id):
     tpl = category or fallback
     kind = "confirm" if tpl.get("escalate") else "reply"
     text = tpl[kind].strip() + "\n\n" + signature
     out = EmailMessage()
     out["From"] = SECRETS_DICT["login"]
-    out["Subject"] = "Re: " + subject if not subject.lower().startswith("re:") else subject
+    subj = raw_subject.strip()
+    # Пустую тему не выдумываем: ответ без темы склеивается с письмом в цепочку,
+    # а "Re: (без темы)" — нет.
+    out["Subject"] = ("Re: " + subj) if subj and not subj.lower().startswith("re:") else subj
     if msg_id:
         out["In-Reply-To"] = msg_id
         out["References"] = msg_id
@@ -237,7 +240,8 @@ def main():
             log_lines.append(f"\n## SYSTEM {frm}\n- Тема: {sys_subject}\n- Системное письмо — метка «Служебные».")
             return
 
-        subject = decode_header(msg.get("Subject", "(без темы)"))
+        raw_subject = decode_header(msg.get("Subject", ""))
+        subject = raw_subject or "(без темы)"
 
         body_text = ""
         if msg.is_multipart():
@@ -284,7 +288,7 @@ def main():
                              f"\n- Короткая благодарность без вопроса — ответ не отправляем.")
         else:
             out, tpl, text = build_reply(cat, templates["fallback"],
-                                         templates["signature"], subject, msg_id)
+                                         templates["signature"], raw_subject, msg_id)
             out["To"] = frm
 
             status_mark = "DRY" if args.dry_run else "SENT"
