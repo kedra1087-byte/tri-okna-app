@@ -4,3 +4,9 @@ site/data/
 site/store.json
 site/__pycache__/
 *.pyc
+
+# Автоответчик поддержки: секреты и локальное состояние
+support/secrets.json
+support/processed.json
+support/log/
+support/escalations.md
