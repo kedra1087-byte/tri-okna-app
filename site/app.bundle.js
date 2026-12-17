@@ -5032,6 +5032,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     });
   }
   async function refreshAccount() {
+    flushPendingRelease();
     const mode = await accountMode();
     if (mode.kind !== "store" || !mode.account) {
       state.accountLeft = null;
@@ -5469,6 +5470,31 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
       return false;
     }
   }
+  var PENDING_RELEASE_KEY = "tri-okna-pending-release";
+  function savePendingRelease(payload) {
+    try {
+      localStorage.setItem(PENDING_RELEASE_KEY, JSON.stringify(payload));
+    } catch {
+    }
+  }
+  function flushPendingRelease() {
+    let raw = "";
+    try {
+      raw = localStorage.getItem(PENDING_RELEASE_KEY) || "";
+    } catch {
+    }
+    if (!raw) return;
+    serverReachable().then((ok) => {
+      if (!ok) return;
+      return postJson("/api/release", JSON.parse(raw)).then(() => {
+        try {
+          localStorage.removeItem(PENDING_RELEASE_KEY);
+        } catch {
+        }
+      });
+    }).catch(() => {
+    });
+  }
   async function afterVoiceFail(spread, reason) {
     if (reason === "upstream" || reason === "no-key") {
       spread.reading.voiceMiss = true;
@@ -5484,6 +5510,12 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
         }).catch(() => {
         });
       }
+    } else if (spread.seat?.ticket && spread.seat.account) {
+      savePendingRelease({
+        store: spread.seat.account.store,
+        token: spread.seat.account.token,
+        ticket: spread.seat.ticket
+      });
     }
     spread.reading.voiceMiss = true;
   }

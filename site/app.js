@@ -550,6 +550,7 @@ function paintGoogle() {
 }
 
 async function refreshAccount() {
+  flushPendingRelease()
   const mode = await accountMode()
   if (mode.kind !== "store" || !mode.account) {
     state.accountLeft = null
@@ -1025,6 +1026,27 @@ async function serverReachable() {
   }
 }
 
+// Отложенный возврат: связь оборвалась до того, как серверу сказали
+// «расклад в счёт не идёт». Тикет лежит на телефоне и досылается,
+// как только сервер снова на связи (тикет живёт сутки).
+const PENDING_RELEASE_KEY = "tri-okna-pending-release"
+
+function savePendingRelease(payload) {
+  try { localStorage.setItem(PENDING_RELEASE_KEY, JSON.stringify(payload)) } catch {}
+}
+
+function flushPendingRelease() {
+  let raw = ""
+  try { raw = localStorage.getItem(PENDING_RELEASE_KEY) || "" } catch {}
+  if (!raw) return
+  serverReachable().then((ok) => {
+    if (!ok) return
+    return postJson("/api/release", JSON.parse(raw)).then(() => {
+      try { localStorage.removeItem(PENDING_RELEASE_KEY) } catch {}
+    })
+  }).catch(() => {})
+}
+
 async function afterVoiceFail(spread, reason) {
   // reason: ответ сервера или "network", когда запрос не дошёл вовсе.
   if (reason === "upstream" || reason === "no-key") {
@@ -1044,6 +1066,14 @@ async function afterVoiceFail(spread, reason) {
         ticket: spread.seat.ticket,
       }).catch(() => {})
     }
+  } else if (spread.seat?.ticket && spread.seat.account) {
+    // Сервер недоступен, а лимит уже списан: запоминаем тикет и вернём
+    // расклад при первом контакте — иначе обещание «в счёт не идёт» пустое.
+    savePendingRelease({
+      store: spread.seat.account.store,
+      token: spread.seat.account.token,
+      ticket: spread.seat.ticket,
+    })
   }
   // Если молчит и пинг — сервер недоступен, а браузер в сети: наш сбой.
   // Расклад не спишется: без сервера лимит никто не заберёт.

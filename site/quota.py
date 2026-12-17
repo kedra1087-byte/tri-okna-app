@@ -10,7 +10,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 MOSCOW = ZoneInfo("Europe/Moscow")
 LIMIT = 3
-TICKET_TTL = 20 * 60
+# Тикет живёт сутки: если у гостя оборвалась сеть после списания расклада,
+# возврат лимита (/api/release) досылается с телефона при первом контакте.
+TICKET_TTL = 24 * 60 * 60
 FOLLOW_CAP = 3
 LOCAL_FOLLOW_CAP = LIMIT * FOLLOW_CAP
 # Пояс аккаунта меняется не чаще раза в сутки: иначе прыжками по поясам можно открыть лишний день.
