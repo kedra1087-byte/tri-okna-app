@@ -1033,19 +1033,21 @@ async function afterVoiceFail(spread, reason) {
     spread.reading.voiceMiss = true
     return
   }
-  if (reason !== "network" || !spread.seat?.ticket || !spread.seat.account) return
+  if (reason !== "network" || navigator.onLine === false) return
   if (await serverReachable()) {
-    // Запрос к тарологу не прошёл, а сервер жив — сбой на нашей стороне:
+    // Сервер жив, а голос не прошёл — сбой на нашей стороне:
     // возвращаем расклад в лимит (идемпотентно: повторный вызов безвреден).
-    postJson("/api/release", {
-      store: spread.seat.account.store,
-      token: spread.seat.account.token,
-      ticket: spread.seat.ticket,
-    }).catch(() => {})
-    spread.reading.voiceMiss = true
+    if (spread.seat?.ticket && spread.seat.account) {
+      postJson("/api/release", {
+        store: spread.seat.account.store,
+        token: spread.seat.account.token,
+        ticket: spread.seat.ticket,
+      }).catch(() => {})
+    }
   }
-  // Сервер не отвечает и на лёгкий пинг — скорее всего сеть у пользователя.
-  // Заметку не показываем: это не наша вина, лимит сохраняется.
+  // Если молчит и пинг — сервер недоступен, а браузер в сети: наш сбой.
+  // Расклад не спишется: без сервера лимит никто не заберёт.
+  spread.reading.voiceMiss = true
 }
 
 function askVoice(spread) {

@@ -5474,16 +5474,18 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
       spread.reading.voiceMiss = true;
       return;
     }
-    if (reason !== "network" || !spread.seat?.ticket || !spread.seat.account) return;
+    if (reason !== "network" || navigator.onLine === false) return;
     if (await serverReachable()) {
-      postJson("/api/release", {
-        store: spread.seat.account.store,
-        token: spread.seat.account.token,
-        ticket: spread.seat.ticket
-      }).catch(() => {
-      });
-      spread.reading.voiceMiss = true;
+      if (spread.seat?.ticket && spread.seat.account) {
+        postJson("/api/release", {
+          store: spread.seat.account.store,
+          token: spread.seat.account.token,
+          ticket: spread.seat.ticket
+        }).catch(() => {
+        });
+      }
     }
+    spread.reading.voiceMiss = true;
   }
   function askVoice(spread) {
     if (!spread?.reading || spread.voiceAsked || spread.reading.voiced || spread.reading.speech) return;
