@@ -91,15 +91,19 @@ test("срок и месяц в ответе не назначаются", () =>
   }
 })
 
-test("вопрос про будущую встречу: позиции пары не описывают нынешние отношения", () => {
+test("вопрос про будущую встречу: позиции пары описывают того, кто придёт, а не нынешние отношения", () => {
   const roles = ["Вы", "Другой человек", "Что между вами"]
   const cards = ["wands_page", "cups_2", "sun"].map((id, index) =>
     boundLot({ role: roles[index], card: DECK.find((card) => card.id === id) }, "Когда я встречу близкого человека?", "s"))
   const other = cards[1].card.meaning
   const between = cards[2].card.meaning
   assert.match(other, /ещё не встретили/, other)
+  assert.match(other, /окружении/, other)
+  assert.match(other, /Этот человек/, other)
   assert.match(between, /пока ничего нет/, between)
-  assert.doesNotMatch(`${other}\n${between}`, /взаимност|отвечает вам|Между вами взаимное|идёт обмен/i)
+  assert.match(between, /когда вы встретитесь/i, between)
+  assert.match(between, /срок/i, between)
+  assert.doesNotMatch(`${other}\n${between}`, /Между вами взаимное|Между вами идёт обмен/i)
   const note = synthesize({ cards, question: "Когда я встречу близкого человека?" })
   assert.match(note, /ещё не встретили|пока ничего нет/, note)
 })

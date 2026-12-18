@@ -179,13 +179,27 @@ export function voiceCard(card) {
 const PERSON_KEY = { "Вы": "y", "Другой человек": "o", "Что между вами": "b" }
 
 /** Вопрос про встречу с тем, кого рядом ещё нет: позиции пары нельзя читать как про
- * нынешние отношения — «другой человек» там тот, кто придёт, а «между вами» ещё ничего нет. */
+ * нынешние отношения. «Другой человек» описывает того, кто придёт, «между вами» — то,
+ * что может сложиться. Описание берём из лиц пары карты, но в рамке про будущее. */
 const MEET_FUTURE_ROLES = new Set(["Другой человек", "Что между вами"])
 const MEET_GLOSS = {
-  "Другой человек": "Этого человека вы ещё не встретили.",
-  "Что между вами": "Между вами пока ничего нет.",
+  "Другой человек": "Этого человека вы ещё не встретили. А возможно, есть кто-то, кого вы ещё не заметили, но он уже в вашем окружении.",
+  "Что между вами": "Между вами пока ничего нет. Когда вы встретитесь, между вами может быть вот что:",
 }
 const TIE_PREFIX = /^(?:Проще говоря|Если по-простому|Если прямо|По-простому|Иначе говоря|Другими словами|Если перевести на жизнь|Если совсем коротко|Если применить к вашему вопросу|Коротко),\s*/
+
+/** Лица пары, которые ссылаются на общее прошлое или уже состоявшееся знакомство, —
+ * для встречи, которой ещё не было, они противоречат рамке: позиция получит только ответ про срок. */
+const MEET_BAD_DESC = {
+  o: new Set(["judgement", "swords_10", "wands_6"]),
+  b: new Set(["death", "judgement", "swords_3", "swords_10", "wands_9", "tower"]),
+}
+
+/** Ответ на «когда» без приставки и с заглавной буквы — для склейки в конец текста позиции. */
+function bareTie(line) {
+  const text = String(line || "").split("\n\n").pop().replace(TIE_PREFIX, "")
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
 
 /** Позиции «в стороне» со светлой картой: общий текст карты не звучит как помеха,
  * поэтому к нему добавляется короткая рамка, почему светлое может мешать. */
@@ -225,23 +239,29 @@ export function cardLean(card, topic, role = "", question = "", turn = 0, withTi
   const person = PERSON_KEY[role]
   if (person && lines[person] && !futureMeet) return lines[person]
   if (asked) {
-    const gloss = futureMeet ? MEET_GLOSS[role] : ""
+    if (futureMeet) {
+      const bad = MEET_BAD_DESC[person]?.has(card?.id)
+      const raw = !bad && person ? String(lines[person] || "") : ""
+      let desc = ""
+      if (raw) {
+        // Лицо «между вами» начинается с «Между вами» — в рамке про будущее оно уже сказано.
+        const rest = person === "b" ? raw.replace(/^Между вами[,\s]*/i, "") : raw
+        desc = person === "b" && rest ? rest.charAt(0).toLowerCase() + rest.slice(1) : rest
+      }
+      const line = faceLine(card, asked, role, turn, used)
+      let tie = line ? bareTie(line) : ""
+      if (person === "b" && tie) tie = tie.charAt(0).toLowerCase() + tie.slice(1)
+      // Ответ про срок закрывает позицию «между вами»; если описания нет, встаёт в обе.
+      const close = person === "b" ? tie : desc ? "" : tie
+      return [MEET_GLOSS[role], desc, close].filter(Boolean).join(" ")
+    }
     const bare = !withTie || (TIELESS_ROLES.has(role) && LOVE_FACES.has(asked))
     if (bare) {
       const ground = GROUND[card?.id] || meaning
-      const text = ground ? asideGloss(ground, card, role) : ""
-      return [gloss, text].filter(Boolean).join(" ")
+      return ground ? asideGloss(ground, card, role) : ""
     }
     const line = faceLine(card, asked, role, turn, used)
-    if (line) {
-      // Общий текст карты описывает нынешнюю пару — для встречи, которой ещё нет, берём только
-      // ответ, без абзаца-приземления и без приставки вроде «Если по-простому».
-      const text = futureMeet
-        ? (() => { const bare = line.split("\n\n").pop().replace(TIE_PREFIX, ""); return bare.charAt(0).toUpperCase() + bare.slice(1) })()
-        : asideGloss(line, card, role)
-      return gloss ? `${gloss} ${text}` : text
-    }
-    return gloss
+    if (line) return asideGloss(line, card, role)
   }
   if (role === "Деньги" && lines.m) return lines.m
   if (topic === "l" && lines.l) return lines.l

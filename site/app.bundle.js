@@ -612,10 +612,18 @@
   var PERSON_KEY = { "\u0412\u044B": "y", "\u0414\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A": "o", "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438": "b" };
   var MEET_FUTURE_ROLES = /* @__PURE__ */ new Set(["\u0414\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A", "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438"]);
   var MEET_GLOSS = {
-    "\u0414\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A": "\u042D\u0442\u043E\u0433\u043E \u0447\u0435\u043B\u043E\u0432\u0435\u043A\u0430 \u0432\u044B \u0435\u0449\u0451 \u043D\u0435 \u0432\u0441\u0442\u0440\u0435\u0442\u0438\u043B\u0438.",
-    "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438": "\u041C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438 \u043F\u043E\u043A\u0430 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435\u0442."
+    "\u0414\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A": "\u042D\u0442\u043E\u0433\u043E \u0447\u0435\u043B\u043E\u0432\u0435\u043A\u0430 \u0432\u044B \u0435\u0449\u0451 \u043D\u0435 \u0432\u0441\u0442\u0440\u0435\u0442\u0438\u043B\u0438. \u0410 \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E, \u0435\u0441\u0442\u044C \u043A\u0442\u043E-\u0442\u043E, \u043A\u043E\u0433\u043E \u0432\u044B \u0435\u0449\u0451 \u043D\u0435 \u0437\u0430\u043C\u0435\u0442\u0438\u043B\u0438, \u043D\u043E \u043E\u043D \u0443\u0436\u0435 \u0432 \u0432\u0430\u0448\u0435\u043C \u043E\u043A\u0440\u0443\u0436\u0435\u043D\u0438\u0438.",
+    "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438": "\u041C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438 \u043F\u043E\u043A\u0430 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435\u0442. \u041A\u043E\u0433\u0434\u0430 \u0432\u044B \u0432\u0441\u0442\u0440\u0435\u0442\u0438\u0442\u0435\u0441\u044C, \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u0432\u043E\u0442 \u0447\u0442\u043E:"
   };
   var TIE_PREFIX = /^(?:Проще говоря|Если по-простому|Если прямо|По-простому|Иначе говоря|Другими словами|Если перевести на жизнь|Если совсем коротко|Если применить к вашему вопросу|Коротко),\s*/;
+  var MEET_BAD_DESC = {
+    o: /* @__PURE__ */ new Set(["judgement", "swords_10", "wands_6"]),
+    b: /* @__PURE__ */ new Set(["death", "judgement", "swords_3", "swords_10", "wands_9", "tower"])
+  };
+  function bareTie(line) {
+    const text = String(line || "").split("\n\n").pop().replace(TIE_PREFIX, "");
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
   var ASIDE_GLOSS = {
     "\u0427\u0442\u043E \u043C\u0435\u0448\u0430\u0435\u0442": [
       "\u041F\u043E\u043C\u0435\u0445\u0430 \u0437\u0434\u0435\u0441\u044C \u043D\u0435 \u0432 \u043F\u043B\u043E\u0445\u043E\u043C: \u0437\u0430 \u0445\u043E\u0440\u043E\u0448\u0435\u0435 \u0434\u0435\u0440\u0436\u0430\u0442\u0435\u0441\u044C \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u043A\u0440\u0435\u043F\u043A\u043E, \u0438 \u043E\u043D\u043E \u043C\u0435\u0448\u0430\u0435\u0442 \u0434\u0432\u0438\u0433\u0430\u0442\u044C\u0441\u044F \u0434\u0430\u043B\u044C\u0448\u0435.",
@@ -644,22 +652,27 @@ ${row[hash % row.length]}`;
     const person = PERSON_KEY[role];
     if (person && lines[person] && !futureMeet) return lines[person];
     if (asked) {
-      const gloss = futureMeet ? MEET_GLOSS[role] : "";
+      if (futureMeet) {
+        const bad = MEET_BAD_DESC[person]?.has(card?.id);
+        const raw = !bad && person ? String(lines[person] || "") : "";
+        let desc = "";
+        if (raw) {
+          const rest = person === "b" ? raw.replace(/^Между вами[,\s]*/i, "") : raw;
+          desc = person === "b" && rest ? rest.charAt(0).toLowerCase() + rest.slice(1) : rest;
+        }
+        const line2 = faceLine(card, asked, role, turn, used);
+        let tie = line2 ? bareTie(line2) : "";
+        if (person === "b" && tie) tie = tie.charAt(0).toLowerCase() + tie.slice(1);
+        const close = person === "b" ? tie : desc ? "" : tie;
+        return [MEET_GLOSS[role], desc, close].filter(Boolean).join(" ");
+      }
       const bare = !withTie || TIELESS_ROLES.has(role) && LOVE_FACES.has(asked);
       if (bare) {
         const ground = GROUND[card?.id] || meaning;
-        const text = ground ? asideGloss(ground, card, role) : "";
-        return [gloss, text].filter(Boolean).join(" ");
+        return ground ? asideGloss(ground, card, role) : "";
       }
       const line = faceLine(card, asked, role, turn, used);
-      if (line) {
-        const text = futureMeet ? (() => {
-          const bare2 = line.split("\n\n").pop().replace(TIE_PREFIX, "");
-          return bare2.charAt(0).toUpperCase() + bare2.slice(1);
-        })() : asideGloss(line, card, role);
-        return gloss ? `${gloss} ${text}` : text;
-      }
-      return gloss;
+      if (line) return asideGloss(line, card, role);
     }
     if (role === "\u0414\u0435\u043D\u044C\u0433\u0438" && lines.m) return lines.m;
     if (topic === "l" && lines.l) return lines.l;
@@ -4607,7 +4620,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
   var ARRIVED_KEY = "arkanum_arrived";
   var SETTINGS_KEY = "tri_okna_settings";
   var CONSENT_KEY = "tri_okna_consent";
-  var APP_VERSION = "206";
+  var APP_VERSION = "207";
   var SPREAD_LIMIT = 3;
   var FOLLOW_LIMIT = 3;
   var YESNO_LIMIT = 3;
