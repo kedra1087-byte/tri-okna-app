@@ -4,6 +4,7 @@
 
 import { DECK, Q } from "./arkanum-data.js"
 import { faceLine, preparedFace, LOVE_FACES } from "./asks.js"
+import { MEET_O, MEET_B } from "./meet.js"
 import { GROUND } from "./ground.js"
 import { verdictOf } from "./yesno.js"
 
@@ -180,25 +181,34 @@ const PERSON_KEY = { "Вы": "y", "Другой человек": "o", "Что м
 
 /** Вопрос про встречу с тем, кого рядом ещё нет: позиции пары нельзя читать как про
  * нынешние отношения. «Другой человек» описывает того, кто придёт, «между вами» — то,
- * что может сложиться. Описание берём из лиц пары карты, но в рамке про будущее. */
+ * что может сложиться. Описания — в meet.js, в будущем времени; рамка у позиции
+ * выбирается из вариантов по карте: один расклад звучит стабильно, разные — с вариациями. */
 const MEET_FUTURE_ROLES = new Set(["Другой человек", "Что между вами"])
 const MEET_GLOSS = {
-  "Другой человек": "Этого человека вы ещё не встретили. А возможно, есть кто-то, кого вы ещё не заметили, но он уже в вашем окружении.",
-  "Что между вами": "Между вами пока ничего нет. Когда вы встретитесь, между вами может быть вот что:",
+  "Другой человек": [
+    "Этого человека вы ещё не встретили. А возможно, есть кто-то, кого вы ещё не заметили, но он уже в вашем окружении.",
+    "Этого человека вы ещё не встретили. Возможно, вы уже пересекались, но пока не заметили друг друга.",
+    "Этого человека вы ещё не встретили. Но карта уже показывает, каким он будет.",
+  ],
+  "Что между вами": [
+    "Между вами пока ничего нет. Когда вы встретитесь, между вами может быть вот что:",
+    "Между вами пока пусто. Если встреча состоится, между вами может сложиться вот что:",
+  ],
 }
 const TIE_PREFIX = /^(?:Проще говоря|Если по-простому|Если прямо|По-простому|Иначе говоря|Другими словами|Если перевести на жизнь|Если совсем коротко|Если применить к вашему вопросу|Коротко),\s*/
-
-/** Лица пары, которые ссылаются на общее прошлое или уже состоявшееся знакомство, —
- * для встречи, которой ещё не было, они противоречат рамке: позиция получит только ответ про срок. */
-const MEET_BAD_DESC = {
-  o: new Set(["judgement", "swords_10", "wands_6"]),
-  b: new Set(["death", "judgement", "swords_3", "swords_10", "wands_9", "tower"]),
-}
 
 /** Ответ на «когда» без приставки и с заглавной буквы — для склейки в конец текста позиции. */
 function bareTie(line) {
   const text = String(line || "").split("\n\n").pop().replace(TIE_PREFIX, "")
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+function meetGloss(role, card) {
+  const row = MEET_GLOSS[role]
+  if (!row) return ""
+  let hash = 0
+  for (const ch of String(card?.id || role)) hash = (hash * 33 + ch.charCodeAt(0)) >>> 0
+  return row[hash % row.length]
 }
 
 /** Позиции «в стороне» со светлой картой: общий текст карты не звучит как помеха,
@@ -240,20 +250,13 @@ export function cardLean(card, topic, role = "", question = "", turn = 0, withTi
   if (person && lines[person] && !futureMeet) return lines[person]
   if (asked) {
     if (futureMeet) {
-      const bad = MEET_BAD_DESC[person]?.has(card?.id)
-      const raw = !bad && person ? String(lines[person] || "") : ""
-      let desc = ""
-      if (raw) {
-        // Лицо «между вами» начинается с «Между вами» — в рамке про будущее оно уже сказано.
-        const rest = person === "b" ? raw.replace(/^Между вами[,\s]*/i, "") : raw
-        desc = person === "b" && rest ? rest.charAt(0).toLowerCase() + rest.slice(1) : rest
-      }
+      // Описание из meet.js: «другой человек» — каким он будет, «между вами» — что может сложиться.
+      const desc = String((person === "o" ? MEET_O : MEET_B)[card?.id] || "")
       const line = faceLine(card, asked, role, turn, used)
-      let tie = line ? bareTie(line) : ""
-      if (person === "b" && tie) tie = tie.charAt(0).toLowerCase() + tie.slice(1)
+      const tie = line ? bareTie(line) : ""
       // Ответ про срок закрывает позицию «между вами»; если описания нет, встаёт в обе.
       const close = person === "b" ? tie : desc ? "" : tie
-      return [MEET_GLOSS[role], desc, close].filter(Boolean).join(" ")
+      return [meetGloss(role, card), desc, close].filter(Boolean).join(" ")
     }
     const bare = !withTie || (TIELESS_ROLES.has(role) && LOVE_FACES.has(asked))
     if (bare) {
