@@ -100,7 +100,7 @@ test("вопрос про будущую встречу: позиции пары
   assert.match(other, /ещё не встретили/, other)
   assert.match(other, /Этот человек|Будет|Человек/, other)
   assert.match(between, /пока (ничего нет|пусто)/, between)
-  assert.match(between, /встретитесь|встреча состоится/i, between)
+  assert.match(between, /встретитесь|встреча состоится|будет/i, between)
   assert.match(between, /срок|дат/i, between)
   const note = synthesize({ cards, question: "Когда я встречу близкого человека?" })
   assert.match(note, /ещё не встретили|пока (ничего нет|пусто)/, note)

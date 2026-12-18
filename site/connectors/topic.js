@@ -191,8 +191,8 @@ const MEET_GLOSS = {
     "Этого человека вы ещё не встретили. Но карта уже показывает, каким он будет.",
   ],
   "Что между вами": [
-    "Между вами пока ничего нет. Когда вы встретитесь, между вами может быть вот что:",
-    "Между вами пока пусто. Если встреча состоится, между вами может сложиться вот что:",
+    "Между вами пока ничего нет.",
+    "Между вами пока пусто.",
   ],
 }
 const TIE_PREFIX = /^(?:Проще говоря|Если по-простому|Если прямо|По-простому|Иначе говоря|Другими словами|Если перевести на жизнь|Если совсем коротко|Если применить к вашему вопросу|Коротко),\s*/
@@ -256,7 +256,8 @@ export function cardLean(card, topic, role = "", question = "", turn = 0, withTi
       const tie = line ? bareTie(line) : ""
       // Ответ про срок закрывает позицию «между вами»; если описания нет, встаёт в обе.
       const close = person === "b" ? tie : desc ? "" : tie
-      return [meetGloss(role, card), desc, close].filter(Boolean).join(" ")
+      const lead = desc ? desc.charAt(0).toUpperCase() + desc.slice(1) : ""
+      return [meetGloss(role, card), lead, close].filter(Boolean).join(" ")
     }
     const bare = !withTie || (TIELESS_ROLES.has(role) && LOVE_FACES.has(asked))
     if (bare) {

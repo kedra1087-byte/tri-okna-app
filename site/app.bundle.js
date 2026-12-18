@@ -780,8 +780,8 @@
       "\u042D\u0442\u043E\u0433\u043E \u0447\u0435\u043B\u043E\u0432\u0435\u043A\u0430 \u0432\u044B \u0435\u0449\u0451 \u043D\u0435 \u0432\u0441\u0442\u0440\u0435\u0442\u0438\u043B\u0438. \u041D\u043E \u043A\u0430\u0440\u0442\u0430 \u0443\u0436\u0435 \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442, \u043A\u0430\u043A\u0438\u043C \u043E\u043D \u0431\u0443\u0434\u0435\u0442."
     ],
     "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438": [
-      "\u041C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438 \u043F\u043E\u043A\u0430 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435\u0442. \u041A\u043E\u0433\u0434\u0430 \u0432\u044B \u0432\u0441\u0442\u0440\u0435\u0442\u0438\u0442\u0435\u0441\u044C, \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438 \u043C\u043E\u0436\u0435\u0442 \u0431\u044B\u0442\u044C \u0432\u043E\u0442 \u0447\u0442\u043E:",
-      "\u041C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438 \u043F\u043E\u043A\u0430 \u043F\u0443\u0441\u0442\u043E. \u0415\u0441\u043B\u0438 \u0432\u0441\u0442\u0440\u0435\u0447\u0430 \u0441\u043E\u0441\u0442\u043E\u0438\u0442\u0441\u044F, \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438 \u043C\u043E\u0436\u0435\u0442 \u0441\u043B\u043E\u0436\u0438\u0442\u044C\u0441\u044F \u0432\u043E\u0442 \u0447\u0442\u043E:"
+      "\u041C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438 \u043F\u043E\u043A\u0430 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435\u0442.",
+      "\u041C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438 \u043F\u043E\u043A\u0430 \u043F\u0443\u0441\u0442\u043E."
     ]
   };
   var TIE_PREFIX = /^(?:Проще говоря|Если по-простому|Если прямо|По-простому|Иначе говоря|Другими словами|Если перевести на жизнь|Если совсем коротко|Если применить к вашему вопросу|Коротко),\s*/;
@@ -829,7 +829,8 @@ ${row[hash % row.length]}`;
         const line2 = faceLine(card, asked, role, turn, used);
         const tie = line2 ? bareTie(line2) : "";
         const close = person === "b" ? tie : desc ? "" : tie;
-        return [meetGloss(role, card), desc, close].filter(Boolean).join(" ");
+        const lead = desc ? desc.charAt(0).toUpperCase() + desc.slice(1) : "";
+        return [meetGloss(role, card), lead, close].filter(Boolean).join(" ");
       }
       const bare = !withTie || TIELESS_ROLES.has(role) && LOVE_FACES.has(asked);
       if (bare) {
@@ -4790,7 +4791,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
   var ARRIVED_KEY = "arkanum_arrived";
   var SETTINGS_KEY = "tri_okna_settings";
   var CONSENT_KEY = "tri_okna_consent";
-  var APP_VERSION = "209";
+  var APP_VERSION = "210";
   var SPREAD_LIMIT = 3;
   var FOLLOW_LIMIT = 3;
   var YESNO_LIMIT = 3;
