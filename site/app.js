@@ -58,7 +58,7 @@ const MONTH_NAMES = ["январь", "февраль", "март", "апрель
 const ARRIVED_KEY = "arkanum_arrived"
 const SETTINGS_KEY = "tri_okna_settings"
 const CONSENT_KEY = "tri_okna_consent"
-const APP_VERSION = "204"
+const APP_VERSION = "205"
 const SPREAD_LIMIT = 3
 const FOLLOW_LIMIT = 3
 const YESNO_LIMIT = 3
@@ -1435,6 +1435,8 @@ const actions = {
       cards: voiceCards(spread, text),
       topic: voiceTopic(spread, text),
     }
+    const side = voiceSide(spread)
+    if (side) payload.side = side
     if (spread.seat?.ticket && spread.seat.account) {
       payload.store = spread.seat.account.store
       payload.token = spread.seat.account.token
