@@ -384,7 +384,13 @@ YOU_CASE_FIXES = (
 def fix_you(text):
     out = str(text or "")
     for pattern, repl in YOU_CASE_FIXES:
-        out = re.sub(pattern, repl, out, flags=re.IGNORECASE)
+        def keep_case(match, repl=repl):
+            found = match.group(0)
+            fixed = repl
+            if found[:1].isupper() and fixed[:1].islower():
+                fixed = fixed[0].upper() + fixed[1:]
+            return fixed
+        out = re.sub(pattern, keep_case, out, flags=re.IGNORECASE)
     return out
 
 
