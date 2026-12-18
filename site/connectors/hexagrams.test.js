@@ -129,8 +129,9 @@ function readingText(reading) {
   return [reading.lead, ...(reading.items || []).map((item) => item.body), reading.note].join("\n")
 }
 
-function countChunk(hay, needle) {
-  const bit = String(needle || "").trim()
+function countChunk(haystack, needle) {
+  const hay = String(haystack || "").toLowerCase()
+  const bit = String(needle || "").trim().toLowerCase()
   if (bit.length < 12) return 0
   let n = 0
   let i = 0

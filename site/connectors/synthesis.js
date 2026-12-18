@@ -530,6 +530,13 @@ function stepOf(items) {
   return pick.card?.a || Q[card?.id]?.a || card?.a || ""
 }
 
+/** Совет после тире продолжает одну фразу — пишется с маленькой буквы. */
+function stepLine(label, step) {
+  if (!step) return ""
+  const text = step.charAt(0).toLowerCase() + step.slice(1)
+  return `${label} — ${text}`
+}
+
 /** Абзац привязки к вопросу («Проше говоря, …») — в выводе он дублировал бы карту. */
 const TIE_PREFIX_RE = /^(?:Проще говоря|Если по-простому|Если прямо|По-простому|Иначе говоря|Другими словами|Если перевести на жизнь|Если совсем коротко|Если применить к вашему вопросу|Коротко),/u
 
@@ -585,7 +592,7 @@ export function synthesize({ cards = [], question = "", end = "", lot, echo = fa
       lead,
       `Итог расклада. ${head}`,
       face ? evidenceLine(items) : "",
-      step ? `${kind === "card" ? "Что советует карта" : kind === "rune" ? "Что советует руна" : "Что советует знак"} — ${step}` : "",
+      stepLine(kind === "card" ? "Что советует карта" : kind === "rune" ? "Что советует руна" : "Что советует знак", step),
       end,
     ].filter(Boolean).join("\n\n"))
   }
@@ -610,7 +617,7 @@ export function synthesize({ cards = [], question = "", end = "", lot, echo = fa
         return [
           qlead,
           `Итог расклада. ${[fork, verdict].filter(Boolean).join(" ")}`,
-          step ? `Что советуют карты — ${step}` : "",
+          stepLine("Что советуют карты", step),
           end,
         ].filter(Boolean).join("\n\n")
       }
@@ -624,7 +631,7 @@ export function synthesize({ cards = [], question = "", end = "", lot, echo = fa
         `Итог расклада. ${open}`,
         evidenceLine(items),
         bridge(items, kind),
-        step ? `Что советуют карты — ${step}` : "",
+        stepLine("Что советуют карты", step),
         end,
       ].filter(Boolean).join("\n\n"))
     }
@@ -634,7 +641,7 @@ export function synthesize({ cards = [], question = "", end = "", lot, echo = fa
         `Итог расклада. ${faceVerdict(face, score, fork)}`,
         evidenceLine(items),
         bridge(items, kind),
-        step ? `Что советуют карты — ${step}` : "",
+        stepLine("Что советуют карты", step),
         end,
       ].filter(Boolean).join("\n\n"))
     }
@@ -643,7 +650,7 @@ export function synthesize({ cards = [], question = "", end = "", lot, echo = fa
       question ? `Итог расклада. ${[fork, story].filter(Boolean).join(" ")}` : `Итог расклада. ${head}`,
       question ? cardClose(score) : story,
       bridge(items, kind),
-      step ? `Что советуют карты — ${step}` : "",
+      stepLine("Что советуют карты", step),
       end,
     ].filter(Boolean).join("\n\n"))
   }
@@ -653,7 +660,7 @@ export function synthesize({ cards = [], question = "", end = "", lot, echo = fa
     `Итог расклада. ${head}`,
     story,
     bridge(items, kind),
-    step ? `Что советуют ${voice(kind).story} — ${step}` : "",
+    stepLine(`Что советуют ${voice(kind).story}`, step),
     end,
   ].filter(Boolean).join("\n\n"))
 }

@@ -151,7 +151,7 @@ export function explainRunes(spread) {
     layout: "runes",
     lead: "",
     items,
-    note: dropEcho([lead, `Итог расклада. ${gloss}`, step ? `Что советуют руны — ${step}` : ""].filter(Boolean).join("\n\n"), items.map((item) => item.body).join("\n")),
+    note: dropEcho([lead, `Итог расклада. ${gloss}`, step ? `Что советуют руны — ${lowerFirstLocal(step)}` : ""].filter(Boolean).join("\n\n"), items.map((item) => item.body).join("\n")),
   }
 }
 
