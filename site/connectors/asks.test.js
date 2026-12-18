@@ -98,12 +98,12 @@ test("вопрос про будущую встречу: позиции пары
   const other = cards[1].card.meaning
   const between = cards[2].card.meaning
   assert.match(other, /ещё не встретили/, other)
-  assert.match(other, /Этот человек|Будет|Человек/, other)
-  assert.match(between, /пока (ничего нет|пусто)/, between)
-  assert.match(between, /встретитесь|встреча состоится|будет/i, between)
-  assert.match(between, /срок|дат/i, between)
+  assert.match(other, /взаимност|Будет|Человек|Ответит/, other)
+  assert.match(between, /встретитесь/, between)
+  assert.match(between, /между вами|будет/i, between)
+  assert.doesNotMatch(between, /пока (ничего нет|пусто)/, between)
   const note = synthesize({ cards, question: "Когда я встречу близкого человека?" })
-  assert.match(note, /ещё не встретили|пока (ничего нет|пусто)/, note)
+  assert.match(note, /ещё не встретили/, note)
 })
 
 test("оранжевый вывод отвечает на заготовленный вопрос и не называет карт", () => {

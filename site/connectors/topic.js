@@ -58,8 +58,8 @@ export function hexStance(hex) {
 
 export function signLeaveCall(hex) {
   const stance = hexStance(hex)
-  if (stance === "stay") return "Уходить или остаться: лучше остаться."
-  if (stance === "go") return "Уходить или остаться: пора уходить."
+  if (stance === "stay") return "Уходить или остаться: знак склоняется к тому, чтобы остаться. Решение, конечно, за вами."
+  if (stance === "go") return "Уходить или остаться: знак склоняется к уходу. Решение, конечно, за вами."
   if (stance === "hold") return "Уходить или остаться: резких шагов сейчас лучше не делать."
   if (stance === "wait") return "Уходить или остаться: не решайте сгоряча."
   return ""
@@ -104,7 +104,7 @@ export function runeStance(rune) {
 
 export function runeLeaveCall(rune) {
   const stance = runeStance(rune)
-  if (stance === "stay") return "На вопрос, уходить или остаться, руна отвечает: лучше остаться. Сейчас важнее сохранить свою опору."
+  if (stance === "stay") return "На вопрос, уходить или остаться, руна отвечает: остаться, пожалуй, надёжнее. Сейчас важнее сохранить свою опору."
   if (stance === "go") return "На вопрос, уходить или остаться, руна отвечает: уйти можно, но решиться на это должны вы сами."
   if (stance === "hold") return "На вопрос, уходить или остаться, руна отвечает: не действуйте напролом. Любой шаг сейчас лучше делать в обход."
   if (stance === "wait") return "На вопрос, уходить или остаться, руна отвечает: пока не торопитесь. Это решение ещё не созрело."
@@ -156,8 +156,8 @@ export function cardsLeaveCall(items) {
     else if (stance === "wait" || stance === "hold") wait += weight
   })
   const say = flow.length === 1 ? "карта отвечает" : "карты отвечают"
-  if (go > stay && go >= wait) return `На вопрос, уходить или остаться, ${say}: пора уходить.`
-  if (stay > go && stay >= wait) return `На вопрос, уходить или остаться, ${say}: лучше остаться.`
+  if (go > stay && go >= wait) return `На вопрос, уходить или остаться, ${say}: колода склоняется к уходу, но решение за вами.`
+  if (stay > go && stay >= wait) return `На вопрос, уходить или остаться, ${say}: колода склоняется к тому, чтобы остаться, но решение за вами.`
   if (wait) return `На вопрос, уходить или остаться, ${say}: не решайте сгоряча. Дайте себе время, прежде чем делать резкий шаг.`
   return flow.length === 1
     ? "Ни «уходите», ни «оставайтесь» карта прямо не говорит: решение за вами, и торопиться с ним не нужно."
@@ -191,8 +191,9 @@ const MEET_GLOSS = {
     "Этого человека вы ещё не встретили. Но карта уже показывает, каким он будет.",
   ],
   "Что между вами": [
-    "Между вами пока ничего нет.",
-    "Между вами пока пусто.",
+    "Когда вы встретитесь, будет так:",
+    "Смотрите, что может быть между вами:",
+    "Когда вы встретитесь, картина будет такой:",
   ],
 }
 const TIE_PREFIX = /^(?:Проще говоря|Если по-простому|Если прямо|По-простому|Иначе говоря|Другими словами|Если перевести на жизнь|Если совсем коротко|Если применить к вашему вопросу|Коротко),\s*/
@@ -254,10 +255,11 @@ export function cardLean(card, topic, role = "", question = "", turn = 0, withTi
       const desc = String((person === "o" ? MEET_O : MEET_B)[card?.id] || "")
       const line = faceLine(card, asked, role, turn, used)
       const tie = line ? bareTie(line) : ""
-      // Ответ про срок закрывает позицию «между вами»; если описания нет, встаёт в обе.
-      const close = person === "b" ? tie : desc ? "" : tie
-      const lead = desc ? desc.charAt(0).toUpperCase() + desc.slice(1) : ""
-      return [meetGloss(role, card), lead, close].filter(Boolean).join(" ")
+      const gloss = meetGloss(role, card)
+      // Позиция целиком про будущее: сроки и «пока пусто» здесь не нужны, остаётся описание.
+      const close = desc ? "" : tie
+      const lead = desc ? (gloss.endsWith(":") ? desc : desc.charAt(0).toUpperCase() + desc.slice(1)) : ""
+      return [gloss, lead, close].filter(Boolean).join(" ")
     }
     const bare = !withTie || (TIELESS_ROLES.has(role) && LOVE_FACES.has(asked))
     if (bare) {
