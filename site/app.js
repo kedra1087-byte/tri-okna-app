@@ -58,7 +58,7 @@ const MONTH_NAMES = ["январь", "февраль", "март", "апрель
 const ARRIVED_KEY = "arkanum_arrived"
 const SETTINGS_KEY = "tri_okna_settings"
 const CONSENT_KEY = "tri_okna_consent"
-const APP_VERSION = "205"
+const APP_VERSION = "206"
 const SPREAD_LIMIT = 3
 const FOLLOW_LIMIT = 3
 const YESNO_LIMIT = 3
@@ -1831,10 +1831,11 @@ function voiceSide(spread) {
 function voiceCards(spread, followup) {
   const topic = voiceTopic(spread, followup)
   const asked = spread.question || ""
+  const used = new Set()
   return spread.cards.filter((item) => !item.vacant).map((item, index) => {
     const card = laidCard(item)
     const sign = spread.id === "decan" && index === 0
-    const bound = boundLot({ role: sign ? "" : item.role, card }, asked, topic, spread.tell || 0)
+    const bound = boundLot({ role: sign ? "" : item.role, card }, asked, topic, spread.tell || 0, used)
     return {
       role: item.role,
       name: card.name,

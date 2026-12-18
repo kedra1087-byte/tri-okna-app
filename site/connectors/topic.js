@@ -178,6 +178,15 @@ export function voiceCard(card) {
 /** Позиции стола про людей: у каждой свой текст в колоде, его не склеивают из общих фраз. */
 const PERSON_KEY = { "Вы": "y", "Другой человек": "o", "Что между вами": "b" }
 
+/** Вопрос про встречу с тем, кого рядом ещё нет: позиции пары нельзя читать как про
+ * нынешние отношения — «другой человек» там тот, кто придёт, а «между вами» ещё ничего нет. */
+const MEET_FUTURE_ROLES = new Set(["Другой человек", "Что между вами"])
+const MEET_GLOSS = {
+  "Другой человек": "Этого человека вы ещё не встретили.",
+  "Что между вами": "Между вами пока ничего нет.",
+}
+const TIE_PREFIX = /^(?:Проще говоря|Если по-простому|Если прямо|По-простому|Иначе говоря|Другими словами|Если перевести на жизнь|Если совсем коротко|Если применить к вашему вопросу|Коротко),\s*/
+
 /** Позиции «в стороне» со светлой картой: общий текст карты не звучит как помеха,
  * поэтому к нему добавляется короткая рамка, почему светлое может мешать. */
 const ASIDE_GLOSS = {
@@ -207,19 +216,32 @@ const TIELESS_ROLES = new Set(["Что мешает", "Что отпустить
 export function cardLean(card, topic, role = "", question = "", turn = 0, withTie = true, used = null) {
   const lines = Q[card?.id] || {}
   const meaning = String(card?.meaning || "").trim()
+  const asked = preparedFace(question)
+  // Вопрос про будущую встречу: «другой человек» и «между вами» ещё не существуют —
+  // лицо пары здесь не подходит, позиция отвечает на сам вопрос, с честной рамкой.
+  const futureMeet = asked === "meet" && MEET_FUTURE_ROLES.has(role)
   // Позиции про людей важнее общего шаблона вопроса: «другого человека» надо описывать,
   // а не пересказывать значение карты вообще.
   const person = PERSON_KEY[role]
-  if (person && lines[person]) return lines[person]
-  const asked = preparedFace(question)
+  if (person && lines[person] && !futureMeet) return lines[person]
   if (asked) {
+    const gloss = futureMeet ? MEET_GLOSS[role] : ""
     const bare = !withTie || (TIELESS_ROLES.has(role) && LOVE_FACES.has(asked))
     if (bare) {
       const ground = GROUND[card?.id] || meaning
-      return ground ? asideGloss(ground, card, role) : ""
+      const text = ground ? asideGloss(ground, card, role) : ""
+      return [gloss, text].filter(Boolean).join(" ")
     }
     const line = faceLine(card, asked, role, turn, used)
-    if (line) return asideGloss(line, card, role)
+    if (line) {
+      // Общий текст карты описывает нынешнюю пару — для встречи, которой ещё нет, берём только
+      // ответ, без абзаца-приземления и без приставки вроде «Если по-простому».
+      const text = futureMeet
+        ? (() => { const bare = line.split("\n\n").pop().replace(TIE_PREFIX, ""); return bare.charAt(0).toUpperCase() + bare.slice(1) })()
+        : asideGloss(line, card, role)
+      return gloss ? `${gloss} ${text}` : text
+    }
+    return gloss
   }
   if (role === "Деньги" && lines.m) return lines.m
   if (topic === "l" && lines.l) return lines.l
@@ -247,13 +269,13 @@ export function applyCard(card, question, topic, role = "", turn = 0, withTie = 
   }
 }
 
-export function boundLot(item, question, topic, turn = 0) {
+export function boundLot(item, question, topic, turn = 0, used = null) {
   if (!item?.card) return item
   const lot = item.card.kind === "rune"
     ? applyRune(item.card, question)
     : item.card.lines
       ? applySign(item.card, question)
-      : applyCard(item.card, question, topic, item.role || "", turn)
+      : applyCard(item.card, question, topic, item.role || "", turn, true, used)
   return {
     ...item,
     card: { ...item.card, a: lot.step, meaning: lot.lean },

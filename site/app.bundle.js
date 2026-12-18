@@ -610,6 +610,12 @@
     return { ...known2, name: card.name || known2.name };
   }
   var PERSON_KEY = { "\u0412\u044B": "y", "\u0414\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A": "o", "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438": "b" };
+  var MEET_FUTURE_ROLES = /* @__PURE__ */ new Set(["\u0414\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A", "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438"]);
+  var MEET_GLOSS = {
+    "\u0414\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A": "\u042D\u0442\u043E\u0433\u043E \u0447\u0435\u043B\u043E\u0432\u0435\u043A\u0430 \u0432\u044B \u0435\u0449\u0451 \u043D\u0435 \u0432\u0441\u0442\u0440\u0435\u0442\u0438\u043B\u0438.",
+    "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438": "\u041C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438 \u043F\u043E\u043A\u0430 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435\u0442."
+  };
+  var TIE_PREFIX = /^(?:Проще говоря|Если по-простому|Если прямо|По-простому|Иначе говоря|Другими словами|Если перевести на жизнь|Если совсем коротко|Если применить к вашему вопросу|Коротко),\s*/;
   var ASIDE_GLOSS = {
     "\u0427\u0442\u043E \u043C\u0435\u0448\u0430\u0435\u0442": [
       "\u041F\u043E\u043C\u0435\u0445\u0430 \u0437\u0434\u0435\u0441\u044C \u043D\u0435 \u0432 \u043F\u043B\u043E\u0445\u043E\u043C: \u0437\u0430 \u0445\u043E\u0440\u043E\u0448\u0435\u0435 \u0434\u0435\u0440\u0436\u0430\u0442\u0435\u0441\u044C \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u043A\u0440\u0435\u043F\u043A\u043E, \u0438 \u043E\u043D\u043E \u043C\u0435\u0448\u0430\u0435\u0442 \u0434\u0432\u0438\u0433\u0430\u0442\u044C\u0441\u044F \u0434\u0430\u043B\u044C\u0448\u0435.",
@@ -633,17 +639,27 @@ ${row[hash % row.length]}`;
   function cardLean(card, topic, role = "", question = "", turn = 0, withTie = true, used = null) {
     const lines = Q[card?.id] || {};
     const meaning = String(card?.meaning || "").trim();
-    const person = PERSON_KEY[role];
-    if (person && lines[person]) return lines[person];
     const asked = preparedFace(question);
+    const futureMeet = asked === "meet" && MEET_FUTURE_ROLES.has(role);
+    const person = PERSON_KEY[role];
+    if (person && lines[person] && !futureMeet) return lines[person];
     if (asked) {
+      const gloss = futureMeet ? MEET_GLOSS[role] : "";
       const bare = !withTie || TIELESS_ROLES.has(role) && LOVE_FACES.has(asked);
       if (bare) {
         const ground = GROUND[card?.id] || meaning;
-        return ground ? asideGloss(ground, card, role) : "";
+        const text = ground ? asideGloss(ground, card, role) : "";
+        return [gloss, text].filter(Boolean).join(" ");
       }
       const line = faceLine(card, asked, role, turn, used);
-      if (line) return asideGloss(line, card, role);
+      if (line) {
+        const text = futureMeet ? (() => {
+          const bare2 = line.split("\n\n").pop().replace(TIE_PREFIX, "");
+          return bare2.charAt(0).toUpperCase() + bare2.slice(1);
+        })() : asideGloss(line, card, role);
+        return gloss ? `${gloss} ${text}` : text;
+      }
+      return gloss;
     }
     if (role === "\u0414\u0435\u043D\u044C\u0433\u0438" && lines.m) return lines.m;
     if (topic === "l" && lines.l) return lines.l;
@@ -669,9 +685,9 @@ ${lean}` : lean;
       topic: t
     };
   }
-  function boundLot(item, question, topic, turn = 0) {
+  function boundLot(item, question, topic, turn = 0, used = null) {
     if (!item?.card) return item;
-    const lot = item.card.kind === "rune" ? applyRune(item.card, question) : item.card.lines ? applySign(item.card, question) : applyCard(item.card, question, topic, item.role || "", turn);
+    const lot = item.card.kind === "rune" ? applyRune(item.card, question) : item.card.lines ? applySign(item.card, question) : applyCard(item.card, question, topic, item.role || "", turn, true, used);
     return {
       ...item,
       card: { ...item.card, a: lot.step, meaning: lot.lean }
@@ -4591,7 +4607,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
   var ARRIVED_KEY = "arkanum_arrived";
   var SETTINGS_KEY = "tri_okna_settings";
   var CONSENT_KEY = "tri_okna_consent";
-  var APP_VERSION = "205";
+  var APP_VERSION = "206";
   var SPREAD_LIMIT = 3;
   var FOLLOW_LIMIT = 3;
   var YESNO_LIMIT = 3;
@@ -6272,10 +6288,11 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
   function voiceCards(spread, followup) {
     const topic = voiceTopic(spread, followup);
     const asked = spread.question || "";
+    const used = /* @__PURE__ */ new Set();
     return spread.cards.filter((item) => !item.vacant).map((item, index) => {
       const card = laidCard(item);
       const sign = spread.id === "decan" && index === 0;
-      const bound = boundLot({ role: sign ? "" : item.role, card }, asked, topic, spread.tell || 0);
+      const bound = boundLot({ role: sign ? "" : item.role, card }, asked, topic, spread.tell || 0, used);
       return {
         role: item.role,
         name: card.name,
