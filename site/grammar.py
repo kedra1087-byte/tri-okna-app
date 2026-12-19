@@ -109,6 +109,8 @@ STUB = re.compile(
 TAUTOLOGY = re.compile(r"(?i)(?<![а-яё])главн\w*(?![а-яё])\s+(?<![а-яё])приоритет")
 # Инфинитив + «не видно»: «забеременеть пока не видно» — так не говорят.
 INF_NOT_SEEN = re.compile(r"(?i)(?<![а-яё])[а-яё]{4,}(?:ть|ти|чь)\s+(?:пока\s+)?не\s+видно(?![а-яё])")
+# «между вас» — так не говорят.
+BETWEEN_YOU = re.compile(r"(?i)(?<![а-яё])между\s+вас(?![а-яё])")
 BEGIN_IMPERFECT = {"начните", "начни", "начинайте", "начинай", "начать", "начав", "начавший", "начавшая", "начавшее"}
 FILLER = {"не", "уже", "ещё", "еще", "только", "пока", "всё-таки", "все-таки", "как", "так"}
 
@@ -275,6 +277,9 @@ def sentence_flaws(sentence, allow=(), other_known=False, before=""):
     hit = INF_NOT_SEEN.search(bare)
     if hit:
         flaws.append(("style", hit.group(0)))
+    hit = BETWEEN_YOU.search(bare)
+    if hit:
+        flaws.append(("case", hit.group(0)))
     hit = TAUTOLOGY.search(bare)
     if hit:
         flaws.append(("style", hit.group(0)))

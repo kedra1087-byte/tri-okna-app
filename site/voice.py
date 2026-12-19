@@ -327,8 +327,9 @@ def reading_prompt(body):
     )
     if MEET_ASK.search(question or ""):
         parts.append(
-            "Вопрос про встречу с тем, кого гость ещё не встретил: этих отношений ещё нет. "
-            "Говорите о будущем — о том, что будет, а не о том, что есть сейчас."
+            "Вопрос про встречу с тем, кого гость ещё не встретил: этих отношений ещё нет, они только начнутся. "
+            "Говорите о будущем — о том, что будет: «будет», «начнётся», «когда вы встретитесь». "
+            "Не говорите «сейчас между вами» — про настоящее здесь говорить не о чем."
         )
     if lots:
         parts.append("")
@@ -357,7 +358,8 @@ def reading_prompt(body):
         else:
             parts.append(
                 "В текстах не сказано, уходить или оставаться. Не выбирайте сторону за гостя. "
-                "Скажите, что расклад сторону не называет, и как принять решение."
+                "Скажите, что расклад сторону не называет, и как принять решение. "
+                "Называйте развилку кратко, как её задал гость: «понять — уйти или остаться»."
             )
     elif question and re.search(r"(?i)когда", question):
         parts.append(
@@ -547,7 +549,7 @@ def answers_when(question, verdict):
     """На «когда» нужен прямой отказ называть срок, а не история про нынешние отношения."""
     if not question or not re.search(r"(?i)(?<![а-яё])когда(?![а-яё])", question):
         return True
-    return bool(re.search(r"(?i)срок|время|не\s+видно|заранее", verdict or ""))
+    return bool(re.search(r"(?i)срок|время|не\s+видн|заранее", verdict or ""))
 
 
 def echoes(sentence, lots):
@@ -607,6 +609,10 @@ def sentence_flaw(sentence, body, allow, known, names, before=""):
     if re.match(r"(?i)^вы\s+[—–]\s", sentence.strip()) and "вы" in roles:
         return "meta"
     if re.match(r"(?i)^на\s+этот\s+вопрос(?![а-яё])", sentence.strip()):
+        return "meta"
+    if MEET_ASK.search(question or "") and re.search(
+        r"(?i)(?:сейчас|пока\s+что)[^.!?]{0,30}между\s+вами|между\s+вами[^.!?]{0,30}(?:сейчас|пока\s+что)", sentence
+    ):
         return "meta"
     return ""
 
