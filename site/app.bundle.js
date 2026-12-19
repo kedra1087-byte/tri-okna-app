@@ -4799,7 +4799,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
   var ARRIVED_KEY = "arkanum_arrived";
   var SETTINGS_KEY = "tri_okna_settings";
   var CONSENT_KEY = "tri_okna_consent";
-  var APP_VERSION = "214";
+  var APP_VERSION = "215";
   var SPREAD_LIMIT = 3;
   var FOLLOW_LIMIT = 3;
   var YESNO_LIMIT = 3;
@@ -7324,9 +7324,11 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     }
     const paras = (text) => String(text || "").split(/\n\n+/).filter(Boolean).map((part) => `<p>${escapeHtml(part)}</p>`).join("");
     const structured = reading.voiced || reading.layout === "cards" || reading.layout === "runes";
+    const ownAsk = Boolean(spread?.question) && Array.isArray(person?.prompts) && !person.prompts.includes(spread.question);
     if (structured && (reading.items || []).length) {
       const shown2 = plainReading(reading, !reading.voiced);
-      const items2 = shown2.items.map((item) => {
+      const showItems2 = !ownAsk || !shown2.note;
+      const items2 = (showItems2 ? shown2.items : []).map((item) => {
         const chunks = String(item.body || "").split(/\n\n+/).filter(Boolean).map((part) => `<p>${escapeHtml(part)}</p>`).join("");
         const head = item.open || `${item.role} \u2014 ${item.name}.`;
         return `<li><p><b>${escapeHtml(head)}</b></p>${chunks}${item.personal ? `<div class="pers">${escapeHtml(item.personal)}</div>` : ""}</li>`;
@@ -7348,7 +7350,8 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     }
     if (reading.layout === "cards" || reading.layout === "runes") {
       const shown2 = plainReading(reading, true);
-      const items2 = shown2.items.map((item) => {
+      const showItems2 = !ownAsk || !shown2.note;
+      const items2 = (showItems2 ? shown2.items : []).map((item) => {
         const chunks = String(item.body || "").split(/\n\n+/).filter(Boolean).map((part) => `<p>${escapeHtml(part)}</p>`).join("");
         const head = item.open || `${item.role} \u2014 ${item.name}.`;
         return `<li><p><b>${escapeHtml(head)}</b></p>${chunks}${item.personal ? `<div class="pers">${escapeHtml(item.personal)}</div>` : ""}</li>`;
@@ -7361,7 +7364,8 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     </section>`;
     }
     const shown = plainReading(reading, true);
-    const items = shown.items.map((item) => {
+    const showItems = !ownAsk || !shown.note;
+    const items = (showItems ? shown.items : []).map((item) => {
       const chunks = String(item.body || "").split(/\n\n+/).filter(Boolean);
       const first = chunks[0] || "";
       const rest = chunks.slice(1).map((part) => `<p>${escapeHtml(part)}</p>`).join("");

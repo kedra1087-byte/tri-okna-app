@@ -58,7 +58,7 @@ const MONTH_NAMES = ["январь", "февраль", "март", "апрель
 const ARRIVED_KEY = "arkanum_arrived"
 const SETTINGS_KEY = "tri_okna_settings"
 const CONSENT_KEY = "tri_okna_consent"
-const APP_VERSION = "214"
+const APP_VERSION = "215"
 const SPREAD_LIMIT = 3
 const FOLLOW_LIMIT = 3
 const YESNO_LIMIT = 3
@@ -2763,9 +2763,12 @@ function readingHtml(reading, person, spread) {
   }
   const paras = (text) => String(text || "").split(/\n\n+/).filter(Boolean).map((part) => `<p>${escapeHtml(part)}</p>`).join("")
   const structured = reading.voiced || reading.layout === "cards" || reading.layout === "runes"
+  // Свой вопрос: блоки позиций под такой вопрос не подгоняются — показываем только вывод.
+  const ownAsk = Boolean(spread?.question) && Array.isArray(person?.prompts) && !person.prompts.includes(spread.question)
   if (structured && (reading.items || []).length) {
     const shown = plainReading(reading, !reading.voiced)
-    const items = shown.items.map((item) => {
+    const showItems = !ownAsk || !shown.note
+    const items = (showItems ? shown.items : []).map((item) => {
       const chunks = String(item.body || "").split(/\n\n+/).filter(Boolean).map((part) => `<p>${escapeHtml(part)}</p>`).join("")
       const head = item.open || `${item.role} — ${item.name}.`
       return `<li><p><b>${escapeHtml(head)}</b></p>${chunks}${item.personal ? `<div class="pers">${escapeHtml(item.personal)}</div>` : ""}</li>`
@@ -2787,7 +2790,8 @@ function readingHtml(reading, person, spread) {
   }
   if (reading.layout === "cards" || reading.layout === "runes") {
     const shown = plainReading(reading, true)
-    const items = shown.items.map((item) => {
+    const showItems = !ownAsk || !shown.note
+    const items = (showItems ? shown.items : []).map((item) => {
       const chunks = String(item.body || "").split(/\n\n+/).filter(Boolean).map((part) => `<p>${escapeHtml(part)}</p>`).join("")
       const head = item.open || `${item.role} — ${item.name}.`
       return `<li><p><b>${escapeHtml(head)}</b></p>${chunks}${item.personal ? `<div class="pers">${escapeHtml(item.personal)}</div>` : ""}</li>`
@@ -2800,7 +2804,8 @@ function readingHtml(reading, person, spread) {
     </section>`
   }
   const shown = plainReading(reading, true)
-  const items = shown.items.map((item) => {
+  const showItems = !ownAsk || !shown.note
+  const items = (showItems ? shown.items : []).map((item) => {
     const chunks = String(item.body || "").split(/\n\n+/).filter(Boolean)
     const first = chunks[0] || ""
     const rest = chunks.slice(1).map((part) => `<p>${escapeHtml(part)}</p>`).join("")
