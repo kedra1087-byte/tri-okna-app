@@ -107,6 +107,8 @@ STUB = re.compile(
 )
 # Тавтологии и шаблоны, которых в устной речи быть не должно.
 TAUTOLOGY = re.compile(r"(?i)(?<![а-яё])главн\w*(?![а-яё])\s+(?<![а-яё])приоритет")
+# Инфинитив + «не видно»: «забеременеть пока не видно» — так не говорят.
+INF_NOT_SEEN = re.compile(r"(?i)(?<![а-яё])[а-яё]{4,}(?:ть|ти|чь)\s+(?:пока\s+)?не\s+видно(?![а-яё])")
 BEGIN_IMPERFECT = {"начните", "начни", "начинайте", "начинай", "начать", "начав", "начавший", "начавшая", "начавшее"}
 FILLER = {"не", "уже", "ещё", "еще", "только", "пока", "всё-таки", "все-таки", "как", "так"}
 
@@ -270,6 +272,9 @@ def sentence_flaws(sentence, allow=(), other_known=False, before=""):
         flaws.append(("banned", hit.group(0)))
     if STUB.search(bare):
         flaws.append(("stub", STUB.search(bare).group(0)))
+    hit = INF_NOT_SEEN.search(bare)
+    if hit:
+        flaws.append(("style", hit.group(0)))
     hit = TAUTOLOGY.search(bare)
     if hit:
         flaws.append(("style", hit.group(0)))
