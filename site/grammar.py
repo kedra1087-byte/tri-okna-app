@@ -113,6 +113,8 @@ TAUTOLOGY = re.compile(r"(?i)(?<![а-яё])главн\w*(?![а-яё])\s+(?<![а-
 INF_NOT_SEEN = re.compile(r"(?i)(?<![а-яё])[а-яё]{4,}(?:ть|ти|чь)\s+(?:пока\s+)?не\s+видно(?![а-яё])")
 # «между вас» — так не говорят.
 BETWEEN_YOU = re.compile(r"(?i)(?<![а-яё])между\s+вас(?![а-яё])")
+# «Вам стоит самой», «нужно самому»: род гостя угадан, хоть слово и не при «вы».
+GUEST_DEGREE = re.compile(r"(?i)(?<![а-яё])(?:стоит|важно|нужно|надо|лучше|пора)\s+(?:самой|самому|сама|сам)(?![а-яё])(?!\s+(?:по|собой))")
 BEGIN_IMPERFECT = {"начните", "начни", "начинайте", "начинай", "начать", "начав", "начавший", "начавшая", "начавшее"}
 FILLER = {"не", "уже", "ещё", "еще", "только", "пока", "всё-таки", "все-таки", "как", "так"}
 
@@ -282,6 +284,9 @@ def sentence_flaws(sentence, allow=(), other_known=False, before=""):
     hit = BETWEEN_YOU.search(bare)
     if hit:
         flaws.append(("case", hit.group(0)))
+    hit = GUEST_DEGREE.search(bare)
+    if hit:
+        flaws.append(("gender", hit.group(0)))
     hit = TAUTOLOGY.search(bare)
     if hit:
         flaws.append(("style", hit.group(0)))
