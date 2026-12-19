@@ -138,7 +138,7 @@ test("подсказки вопроса остаются на теме стол�
 
 test("each table has its own theme and spread sizes", () => {
   const nerra = heroById("nerra")
-  const love = laySpread(nerra, { question: "Что он ко мне чувствует?", roles: sizeOf(nerra, 1).roles }, () => 0)
+  const love = laySpread(nerra, { question: "Что он ко мне чувствует?", roles: nerra.sizes[1].roles }, () => 0)
   assert.equal(love.cards.length, 5)
   assert.deepEqual(love.cards.map((item) => item.role), ["Вы", "Другой человек", "Что между вами", "Что мешает", "Куда идёт"])
   assert.equal(love.topic, "l")

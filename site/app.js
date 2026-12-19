@@ -28,7 +28,7 @@ import { createAudioBus } from "./connectors/audio.js"
 import { cardById, deckById } from "./connectors/decks.js"
 import { BUZZ, buzz, canBuzz, setHaptics } from "./connectors/haptics.js"
 import { ADULT_AGE, AGE_RATING, CONSENT_VERSION, consentDoc, OPERATOR, PARENT_AGE, privacyDoc } from "./connectors/legal.js"
-import { HALL_ORDER, heroById, sizeOf } from "./connectors/heroes.js"
+import { HALL_ORDER, heroById, sizeOf, visibleSizes } from "./connectors/heroes.js"
 import { disablePush, enablePush, notePushRest, notePushSeen, pushOn, pushPrefs, pushServerKey, pushSupport, setPushKinds, testPush } from "./connectors/push.js"
 import { horoscope } from "./connectors/sky-today.js"
 import { MONTH_DAYS, MONTH_MIN_CARDS, SUIT_ORDER, cardsWord as monthCardsWord, monthCards, monthSummary } from "./connectors/month.js"
@@ -58,7 +58,7 @@ const MONTH_NAMES = ["январь", "февраль", "март", "апрель
 const ARRIVED_KEY = "arkanum_arrived"
 const SETTINGS_KEY = "tri_okna_settings"
 const CONSENT_KEY = "tri_okna_consent"
-const APP_VERSION = "212"
+const APP_VERSION = "213"
 const SPREAD_LIMIT = 3
 const FOLLOW_LIMIT = 3
 const YESNO_LIMIT = 3
@@ -1207,7 +1207,7 @@ const actions = {
       btn.setAttribute("aria-pressed", on ? "true" : "false")
     })
     const gives = stage.querySelector(".size-gives")
-    if (gives) gives.textContent = hero()?.sizes[state.sizeIdx]?.gives || ""
+    if (gives) gives.textContent = sizeOf(hero(), state.sizeIdx)?.gives || ""
   },
   prompt(node) {
     state.pickedPrompt = node.dataset.text
@@ -2068,7 +2068,7 @@ function unitWord(person, n) {
 }
 
 function sizesLine(person) {
-  const counts = person.sizes.map((size) => size.count)
+  const counts = visibleSizes(person).map((size) => size.count)
   if (counts.length === 1) return `${counts[0]} ${unitWord(person, counts[0])}`
   return `${counts.slice(0, -1).join(", ")} или ${counts.at(-1)} ${unitWord(person, counts.at(-1))}`
 }
@@ -2173,7 +2173,7 @@ function renderLock() {
       <p class="meta">${escapeHtml(person.theme)} · ${escapeHtml(person.school)}</p>
       <h1>${escapeHtml(person.name)}</h1>
       <p class="blurb">${escapeHtml(person.line)}</p>
-      <p class="blurb">Расклады: ${person.sizes.map((size) => `${escapeHtml(size.name.toLowerCase())} — ${size.count} ${cardsWord(size.count)}`).join("; ")}.</p>
+      <p class="blurb">Расклады: ${visibleSizes(person).map((size) => `${escapeHtml(size.name.toLowerCase())} — ${size.count} ${cardsWord(size.count)}`).join("; ")}.</p>
       <p>Открывается отдельно: ${escapeHtml(person.price)}.</p>
       <p class="status" role="status">${escapeHtml(state.status)}</p>
       <button class="primary" data-action="unlockHero" type="button">Открыть стол</button>
@@ -2877,14 +2877,15 @@ function renderTable() {
     : ""
   const opened = allOpen(spread)
   const voiceWait = Boolean(opened && spread.reading?.pending && !spread.reading.voiced && !spread.reading.speech)
-  const sizes = person.sizes.length > 1
+  const vis = visibleSizes(person)
+  const sizes = vis.length > 1
     ? `<div class="segment" role="group" aria-label="Сколько карт">
-        ${person.sizes.map((size, index) => `<button type="button" class="seg${index === sizeIdx ? " on" : ""}" data-action="size" data-index="${index}" aria-pressed="${index === sizeIdx}">
+        ${vis.map((size, index) => `<button type="button" class="seg${index === sizeIdx ? " on" : ""}" data-action="size" data-index="${index}" aria-pressed="${index === sizeIdx}">
           <b>${size.count} ${unitWord(person, size.count)}</b><span>${escapeHtml(size.name)}</span>
         </button>`).join("")}
       </div>
-      <p class="size-gives">${escapeHtml(person.sizes[sizeIdx]?.gives || "")}</p>`
-    : `<p class="size-gives"><b>${person.sizes[0].count} ${unitWord(person, person.sizes[0].count)}.</b> ${escapeHtml(person.sizes[0].gives || "")}</p>`
+      <p class="size-gives">${escapeHtml(vis[sizeIdx]?.gives || "")}</p>`
+    : `<p class="size-gives"><b>${vis[0].count} ${unitWord(person, vis[0].count)}.</b> ${escapeHtml(vis[0].gives || "")}</p>`
   const ownOn = Boolean(state.question.trim())
   const ask = `<div class="table-bar">
       ${sizes}

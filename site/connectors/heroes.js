@@ -81,7 +81,7 @@ export const HEROES = [
     line: "Читает чувства и союз: что между вами и куда это идёт.",
     sizes: [
       { count: 3, name: "Что между вами", gives: "Вы, другой человек и то, что между вами. Чтобы понять чувства сейчас.", roles: ["Вы", "Другой человек", "Что между вами"] },
-      { count: 5, name: "Куда идёт союз", gives: "То же, что в трёх картах, плюс что мешает и куда идут отношения. Чтобы увидеть будущее пары.", roles: ["Вы", "Другой человек", "Что между вами", "Что мешает", "Куда идёт"] },
+      { count: 5, name: "Куда идёт союз", gives: "То же, что в трёх картах, плюс что мешает и куда идут отношения. Чтобы увидеть будущее пары.", roles: ["Вы", "Другой человек", "Что между вами", "Что мешает", "Куда идёт"], hidden: true },
     ],
     defaultSize: 0,
     prompts: [
@@ -232,5 +232,14 @@ export function heroById(id) {
 export function sizeOf(hero, index) {
   const sizes = hero?.sizes || []
   const at = Number.isInteger(index) ? index : hero?.defaultSize ?? 0
-  return sizes[at] || sizes[hero?.defaultSize ?? 0] || sizes[0] || null
+  if (sizes[at] && !sizes[at].hidden) return sizes[at]
+  const byDefault = sizes[hero?.defaultSize ?? 0]
+  if (byDefault && !byDefault.hidden) return byDefault
+  return sizes.find((size) => !size.hidden) || sizes[0] || null
+}
+
+/** Расклады, доступные в интерфейсе: скрытые (hidden) не показываются,
+ * но остаются в данных, чтобы их можно было вернуть без миграций. */
+export function visibleSizes(hero) {
+  return (hero?.sizes || []).filter((size) => !size.hidden)
 }

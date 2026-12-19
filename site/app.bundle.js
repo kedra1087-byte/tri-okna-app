@@ -469,7 +469,7 @@
     hermit: "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0431\u0443\u0434\u0435\u0442 \u0437\u0430\u043A\u0440\u044B\u0442\u044B\u043C \u0438 \u043E\u0441\u0442\u043E\u0440\u043E\u0436\u043D\u044B\u043C. \u042D\u0442\u043E \u043D\u0435 \u043E\u0442\u043A\u0430\u0437: \u0447\u0435\u043B\u043E\u0432\u0435\u043A\u0443 \u043D\u0443\u0436\u043D\u043E \u0432\u0440\u0435\u043C\u044F, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u0438\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C\u0441\u044F.",
     wheel: "\u0412 \u0435\u0433\u043E \u0436\u0438\u0437\u043D\u0438 \u043C\u043D\u043E\u0433\u043E\u0435 \u0431\u0443\u0434\u0435\u0442 \u043C\u0435\u043D\u044F\u0442\u044C\u0441\u044F, \u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043D\u0438\u0435 \u0442\u043E\u0436\u0435. \u041F\u0435\u0440\u0432\u043E\u0435 \u0432\u043F\u0435\u0447\u0430\u0442\u043B\u0435\u043D\u0438\u0435 \u043D\u0435 \u0441\u0442\u0430\u043D\u0435\u0442 \u043E\u043A\u043E\u043D\u0447\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u043C \u043E\u0442\u0432\u0435\u0442\u043E\u043C.",
     justice: "\u0411\u0443\u0434\u0435\u0442 \u043E\u0442\u0432\u0435\u0447\u0430\u0442\u044C \u0432\u0430\u043C \u0442\u0435\u043C \u0436\u0435, \u0447\u0442\u043E \u043F\u043E\u043B\u0443\u0447\u0430\u0435\u0442 \u043E\u0442 \u0432\u0430\u0441. \u0412\u0441\u0451 \u0431\u0443\u0434\u0435\u0442 \u043E\u0446\u0435\u043D\u0438\u0432\u0430\u0442\u044C \u0442\u0440\u0435\u0437\u0432\u043E: \u043F\u043E\u0441\u0442\u0443\u043F\u043A\u0438 \u0432\u044B\u0448\u0435 \u0441\u043B\u043E\u0432.",
-    hanged: "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0441\u0442\u0430\u043D\u0435\u0442 \u0440\u0435\u0448\u0430\u0442\u044C \u0438 \u043D\u0435 \u0441\u0434\u0435\u043B\u0430\u0435\u0442 \u0448\u0430\u0433\u043E\u0432. \u042D\u0442\u043E \u043D\u0435 \u043E\u0442\u043A\u0430\u0437: \u0447\u0435\u043B\u043E\u0432\u0435\u043A\u0443 \u043D\u0443\u0436\u043D\u043E \u0432\u0440\u0435\u043C\u044F, \u0447\u0442\u043E\u0431\u044B \u0432\u0437\u0433\u043B\u044F\u043D\u0443\u0442\u044C \u043D\u0430 \u0432\u0441\u0451 \u0438\u043D\u0430\u0447\u0435.",
+    hanged: "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043E\u043D \u043D\u0435 \u0431\u0443\u0434\u0435\u0442 \u0442\u043E\u0440\u043E\u043F\u0438\u0442\u044C\u0441\u044F \u0434\u0435\u043B\u0430\u0442\u044C \u043F\u0435\u0440\u0432\u044B\u0445 \u0448\u0430\u0433\u043E\u0432. \u0427\u0435\u043B\u043E\u0432\u0435\u043A\u0443 \u043D\u0443\u0436\u043D\u043E \u0432\u0440\u0435\u043C\u044F, \u0447\u0442\u043E\u0431\u044B \u0432\u0437\u0433\u043B\u044F\u043D\u0443\u0442\u044C \u043D\u0430 \u0441\u0438\u0442\u0443\u0430\u0446\u0438\u044E \u0438\u043D\u0430\u0447\u0435.",
     death: "\u0427\u0435\u043B\u043E\u0432\u0435\u043A, \u0443 \u043A\u043E\u0442\u043E\u0440\u043E\u0433\u043E \u043A \u0432\u0430\u0448\u0435\u0439 \u0432\u0441\u0442\u0440\u0435\u0447\u0435 \u043F\u0440\u0435\u0436\u043D\u044F\u044F \u0433\u043B\u0430\u0432\u0430 \u0436\u0438\u0437\u043D\u0438 \u0443\u0436\u0435 \u0437\u0430\u043A\u0440\u043E\u0435\u0442\u0441\u044F. \u041D\u0430\u0447\u043D\u0451\u0442\u0441\u044F \u0432\u0441\u0451 \u0441 \u0447\u0438\u0441\u0442\u043E\u0433\u043E \u043B\u0438\u0441\u0442\u0430.",
     temperance: "\u0411\u0443\u0434\u0435\u0442 \u043E\u0441\u0442\u043E\u0440\u043E\u0436\u0435\u043D \u0438 \u0431\u0443\u0434\u0435\u0442 \u0438\u0441\u043A\u0430\u0442\u044C \u0437\u043E\u043B\u043E\u0442\u0443\u044E \u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0443. \u0427\u0443\u0432\u0441\u0442\u0432\u043E \u0441 \u0442\u043E\u0439 \u0441\u0442\u043E\u0440\u043E\u043D\u044B \u0440\u0430\u0441\u043A\u0440\u043E\u0435\u0442\u0441\u044F \u043F\u043E\u043D\u0435\u043C\u043D\u043E\u0433\u0443, \u043F\u043E \u043A\u0430\u043F\u043B\u0435.",
     devil: "\u0411\u0443\u0434\u0435\u0442 \u0442\u044F\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u0432\u0430\u043C \u0441\u0438\u043B\u044C\u043D\u043E, \u043D\u043E \u044D\u0442\u043E \u0431\u0443\u0434\u0435\u0442 \u0442\u044F\u0433\u0430, \u0430 \u043D\u0435 \u0441\u0432\u043E\u0431\u043E\u0434\u0430. \u0421\u0442\u0440\u0430\u0441\u0442\u044C \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u0431\u044B\u0441\u0442\u0440\u043E, \u0430 \u0432\u043E\u0442 \u0447\u0435\u0441\u0442\u043D\u044B\u0435 \u043E\u0442\u043D\u043E\u0448\u0435\u043D\u0438\u044F \u2014 \u043F\u043E\u0434 \u0432\u043E\u043F\u0440\u043E\u0441\u043E\u043C.",
@@ -3663,7 +3663,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
       line: "\u0427\u0438\u0442\u0430\u0435\u0442 \u0447\u0443\u0432\u0441\u0442\u0432\u0430 \u0438 \u0441\u043E\u044E\u0437: \u0447\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438 \u0438 \u043A\u0443\u0434\u0430 \u044D\u0442\u043E \u0438\u0434\u0451\u0442.",
       sizes: [
         { count: 3, name: "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438", gives: "\u0412\u044B, \u0434\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A \u0438 \u0442\u043E, \u0447\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438. \u0427\u0442\u043E\u0431\u044B \u043F\u043E\u043D\u044F\u0442\u044C \u0447\u0443\u0432\u0441\u0442\u0432\u0430 \u0441\u0435\u0439\u0447\u0430\u0441.", roles: ["\u0412\u044B", "\u0414\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A", "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438"] },
-        { count: 5, name: "\u041A\u0443\u0434\u0430 \u0438\u0434\u0451\u0442 \u0441\u043E\u044E\u0437", gives: "\u0422\u043E \u0436\u0435, \u0447\u0442\u043E \u0432 \u0442\u0440\u0451\u0445 \u043A\u0430\u0440\u0442\u0430\u0445, \u043F\u043B\u044E\u0441 \u0447\u0442\u043E \u043C\u0435\u0448\u0430\u0435\u0442 \u0438 \u043A\u0443\u0434\u0430 \u0438\u0434\u0443\u0442 \u043E\u0442\u043D\u043E\u0448\u0435\u043D\u0438\u044F. \u0427\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0431\u0443\u0434\u0443\u0449\u0435\u0435 \u043F\u0430\u0440\u044B.", roles: ["\u0412\u044B", "\u0414\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A", "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438", "\u0427\u0442\u043E \u043C\u0435\u0448\u0430\u0435\u0442", "\u041A\u0443\u0434\u0430 \u0438\u0434\u0451\u0442"] }
+        { count: 5, name: "\u041A\u0443\u0434\u0430 \u0438\u0434\u0451\u0442 \u0441\u043E\u044E\u0437", gives: "\u0422\u043E \u0436\u0435, \u0447\u0442\u043E \u0432 \u0442\u0440\u0451\u0445 \u043A\u0430\u0440\u0442\u0430\u0445, \u043F\u043B\u044E\u0441 \u0447\u0442\u043E \u043C\u0435\u0448\u0430\u0435\u0442 \u0438 \u043A\u0443\u0434\u0430 \u0438\u0434\u0443\u0442 \u043E\u0442\u043D\u043E\u0448\u0435\u043D\u0438\u044F. \u0427\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0431\u0443\u0434\u0443\u0449\u0435\u0435 \u043F\u0430\u0440\u044B.", roles: ["\u0412\u044B", "\u0414\u0440\u0443\u0433\u043E\u0439 \u0447\u0435\u043B\u043E\u0432\u0435\u043A", "\u0427\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438", "\u0427\u0442\u043E \u043C\u0435\u0448\u0430\u0435\u0442", "\u041A\u0443\u0434\u0430 \u0438\u0434\u0451\u0442"], hidden: true }
       ],
       defaultSize: 0,
       prompts: [
@@ -3810,7 +3810,13 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
   function sizeOf(hero2, index) {
     const sizes = hero2?.sizes || [];
     const at = Number.isInteger(index) ? index : hero2?.defaultSize ?? 0;
-    return sizes[at] || sizes[hero2?.defaultSize ?? 0] || sizes[0] || null;
+    if (sizes[at] && !sizes[at].hidden) return sizes[at];
+    const byDefault = sizes[hero2?.defaultSize ?? 0];
+    if (byDefault && !byDefault.hidden) return byDefault;
+    return sizes.find((size) => !size.hidden) || sizes[0] || null;
+  }
+  function visibleSizes(hero2) {
+    return (hero2?.sizes || []).filter((size) => !size.hidden);
   }
 
   // connectors/push.js
@@ -4793,7 +4799,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
   var ARRIVED_KEY = "arkanum_arrived";
   var SETTINGS_KEY = "tri_okna_settings";
   var CONSENT_KEY = "tri_okna_consent";
-  var APP_VERSION = "212";
+  var APP_VERSION = "213";
   var SPREAD_LIMIT = 3;
   var FOLLOW_LIMIT = 3;
   var YESNO_LIMIT = 3;
@@ -5848,7 +5854,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
         btn.setAttribute("aria-pressed", on ? "true" : "false");
       });
       const gives = stage.querySelector(".size-gives");
-      if (gives) gives.textContent = hero()?.sizes[state.sizeIdx]?.gives || "";
+      if (gives) gives.textContent = sizeOf(hero(), state.sizeIdx)?.gives || "";
     },
     prompt(node) {
       state.pickedPrompt = node.dataset.text;
@@ -6690,7 +6696,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     return cardsWord2(n);
   }
   function sizesLine(person) {
-    const counts = person.sizes.map((size) => size.count);
+    const counts = visibleSizes(person).map((size) => size.count);
     if (counts.length === 1) return `${counts[0]} ${unitWord(person, counts[0])}`;
     return `${counts.slice(0, -1).join(", ")} \u0438\u043B\u0438 ${counts.at(-1)} ${unitWord(person, counts.at(-1))}`;
   }
@@ -6787,7 +6793,7 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
       <p class="meta">${escapeHtml(person.theme)} \xB7 ${escapeHtml(person.school)}</p>
       <h1>${escapeHtml(person.name)}</h1>
       <p class="blurb">${escapeHtml(person.line)}</p>
-      <p class="blurb">\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u044B: ${person.sizes.map((size) => `${escapeHtml(size.name.toLowerCase())} \u2014 ${size.count} ${cardsWord2(size.count)}`).join("; ")}.</p>
+      <p class="blurb">\u0420\u0430\u0441\u043A\u043B\u0430\u0434\u044B: ${visibleSizes(person).map((size) => `${escapeHtml(size.name.toLowerCase())} \u2014 ${size.count} ${cardsWord2(size.count)}`).join("; ")}.</p>
       <p>\u041E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E: ${escapeHtml(person.price)}.</p>
       <p class="status" role="status">${escapeHtml(state.status)}</p>
       <button class="primary" data-action="unlockHero" type="button">\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u0442\u043E\u043B</button>
@@ -7415,12 +7421,13 @@ ${tiePrefix(card, face)}, ${rest}`.trim();
     const cards = spread ? shown.map((item, index) => deck.art === "hex" ? guaFace(item, index, spread) : cardFace(item, index, deck, spread.open[index], spread.fresh)).join("") : "";
     const opened = allOpen(spread);
     const voiceWait = Boolean(opened && spread.reading?.pending && !spread.reading.voiced && !spread.reading.speech);
-    const sizes = person.sizes.length > 1 ? `<div class="segment" role="group" aria-label="\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u043A\u0430\u0440\u0442">
-        ${person.sizes.map((size, index) => `<button type="button" class="seg${index === sizeIdx ? " on" : ""}" data-action="size" data-index="${index}" aria-pressed="${index === sizeIdx}">
+    const vis = visibleSizes(person);
+    const sizes = vis.length > 1 ? `<div class="segment" role="group" aria-label="\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u043A\u0430\u0440\u0442">
+        ${vis.map((size, index) => `<button type="button" class="seg${index === sizeIdx ? " on" : ""}" data-action="size" data-index="${index}" aria-pressed="${index === sizeIdx}">
           <b>${size.count} ${unitWord(person, size.count)}</b><span>${escapeHtml(size.name)}</span>
         </button>`).join("")}
       </div>
-      <p class="size-gives">${escapeHtml(person.sizes[sizeIdx]?.gives || "")}</p>` : `<p class="size-gives"><b>${person.sizes[0].count} ${unitWord(person, person.sizes[0].count)}.</b> ${escapeHtml(person.sizes[0].gives || "")}</p>`;
+      <p class="size-gives">${escapeHtml(vis[sizeIdx]?.gives || "")}</p>` : `<p class="size-gives"><b>${vis[0].count} ${unitWord(person, vis[0].count)}.</b> ${escapeHtml(vis[0].gives || "")}</p>`;
     const ownOn = Boolean(state.question.trim());
     const ask = `<div class="table-bar">
       ${sizes}
