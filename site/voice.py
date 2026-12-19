@@ -549,7 +549,7 @@ def answers_when(question, verdict):
     """На «когда» нужен прямой отказ называть срок, а не история про нынешние отношения."""
     if not question or not re.search(r"(?i)(?<![а-яё])когда(?![а-яё])", question):
         return True
-    return bool(re.search(r"(?i)срок|время|не\s+видн|заранее", verdict or ""))
+    return bool(re.search(r"(?i)срок|время|не\s+видн|заранее|когда\s+именно", verdict or ""))
 
 
 def echoes(sentence, lots):
