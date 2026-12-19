@@ -126,6 +126,26 @@ FOREIGN_CARD = re.compile(
 NAMED_LOT = re.compile(r"(?i)(?<![а-яё])(?:карт\w*|аркан\w*|знак\w*|рун\w*|гексаграмм\w*)\s+«([^»]{2,40})»")
 ROLE_QUOTED = re.compile(r"«([^»]{2,40})»")
 
+# Вопрос не про отношения: позиции про отношения переименовываем для модели,
+# а слова про отношения в ответе не пропускаем.
+LOVE_ASK = re.compile(
+    r"(?i)люб(?:овь|ви|влю|ит|ишь|им|ят|ящ)|отношени|парн|девушк|муж|мужа|жен|жена|супруг|свидани|поцелу|свадьб|"
+    r"романт|сердц|чувств|симпати|совмест|расставани|измен|помир|верн\w*|напиш|позвон|близк\w*\s+человек|между\s+нами"
+)
+OFFTOPIC_WORDS = re.compile(
+    r"(?i)между\s+вами|этот\s+человек|близк\w*\s+человек|отношени|любовь|любви|любим\w*|свидани|романт"
+)
+OFFTOPIC_NOTE = {
+    "Вы": "положение гостя в его вопросе",
+    "Другой человек": "люди и обстоятельства вокруг вопроса гостя",
+    "Что между вами": "как развивается ситуация в вопросе гостя",
+}
+
+
+def about_love(*texts):
+    return any(bool(LOVE_ASK.search(str(t or ""))) for t in texts)
+
+
 # Предложение начинается с названия позиции без кавычек: тоже перебор блоков.
 ROLE_HEAD = re.compile(
     r"(?i)^(?:другой человек|что между вами|суть вопроса|что делать|что мешает|что держит|"
@@ -298,12 +318,15 @@ def role_lines(lots, body):
     lines = []
     seen = set()
     sign = clip(body.get("sign"), 20)
+    off_topic = not about_love(clip(body.get("question"), 300))
     for lot in lots:
         role = lot["role"]
         note = ROLE_NOTE.get(role)
         if not note or role in seen:
             continue
         seen.add(role)
+        if off_topic and role in OFFTOPIC_NOTE:
+            note = OFFTOPIC_NOTE[role]
         if role == "Карта знака" and sign:
             note = f"{note}. Знак гостя — {sign}"
         lines.append(f"«{role}» — {note}.")
@@ -372,6 +395,12 @@ def reading_prompt(body):
             "Не говорите «да», если по позиции, которая отвечает на вопрос, человек отдаляется, молчит или уходит. "
             "Имена карт, знаков и рун в выводе не пишите."
         )
+    if not about_love(question):
+        parts.append(
+            "Вопрос гостя не про отношения. Ответьте на него как есть, перенеся смысл карт на тему вопроса: "
+            "позиции здесь — про его ситуацию, а не про пару. Слова про отношения («между вами», «этот человек», "
+            "«любовь») не используйте, если сам вопрос о другом."
+        )
     parts.append(f"Не называйте {foreign}.")
     parts.append("Больше ничего не пишите: ни разбора по каждой позиции, ни списков, ни звёздочек.")
     return "\n".join(parts)
@@ -432,6 +461,11 @@ def followup_prompt(body):
         "Не повторяйте предложения из своих прошлых ответов дословно: скажите иначе или добавьте "
         "то, чего ещё не говорили."
     )
+    if not about_love(question, body.get("followup")):
+        parts.append(
+            "Вопрос гостя не про отношения: отвечайте на его тему и не используйте слова про отношения, "
+            "если в вопросе их нет."
+        )
     return "\n".join(parts)
 
 
@@ -609,6 +643,8 @@ def sentence_flaw(sentence, body, allow, known, names, before=""):
     if re.match(r"(?i)^вы\s+[—–]\s", sentence.strip()) and "вы" in roles:
         return "meta"
     if re.match(r"(?i)^на\s+этот\s+вопрос(?![а-яё])", sentence.strip()):
+        return "meta"
+    if not about_love(question, body.get("followup")) and OFFTOPIC_WORDS.search(sentence):
         return "meta"
     if MEET_ASK.search(question or "") and re.search(
         r"(?i)(?:сейчас|пока\s+что)[^.!?]{0,30}между\s+вами|между\s+вами[^.!?]{0,30}(?:сейчас|пока\s+что)", sentence
