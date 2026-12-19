@@ -187,6 +187,12 @@ SIDE_WORDS = re.compile(r"(?i)(?:уход|уходи|уйд|остать|ост�
 YESNO = re.compile(
     r"(?i)(?:любит|есть\s+ли|будет\s+ли|стоит\s+ли|получится\s+ли|верн(?:ётся|ется)|напишет|прид[её]т\s+ли)"
 )
+# Уточнение про срок или исход: там «не видно» уместно. В остальных «не видно» — заглушка, вырезаем.
+WHENISH = re.compile(
+    r"(?i)(?:когда|как\s+скоро|как\s+долго|сколько\s+времени|получится\s+ли|удастся\s+ли|"
+    r"будет\s+ли|сбудется|встреч|верн[её]тся|напишет|прид[её]т\s+ли)"
+)
+FILLER_SEE = re.compile(r"(?i)(?<![а-яё])не\s+видн\w*|не\s+вижу\s+точно")
 
 
 def clip(value, size):
@@ -799,6 +805,9 @@ def judge_followup(speech, body):
     text = strip_lead_ins(flat(text), clip(body.get("followup"), 200))
     text = say_cards(text)
     clean, dropped = clean_block(text, body, allow, known, names, table_lots(body), echoes_on=True)
+    if not WHENISH.search(clip(body.get("followup"), 200)):
+        kept = [s for s in grammar.split_sentences(clean) if not FILLER_SEE.search(s)]
+        clean = " ".join(kept)
     said = " ".join(
         re.sub(r"\s+", " ", clip(item.get("a"), 400))
         for item in (body.get("thread") or [])
