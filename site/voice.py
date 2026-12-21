@@ -806,6 +806,19 @@ def judge(speech, body):
     verdict, dropped = clean_block(say_cards(verdict_text(speech, lots)), body, allow, known, names, lots, echoes_on=True)
     # Модель иногда ставит подпись «Вывод:» второй раз в середине текста.
     verdict = re.sub(r"(?i)(?<=[.!?…]\s)вывод\s*[.:](?=\s)", "", verdict)
+    # На вопрос «стоит ли» без развилки уклончивость недопустима: «решайте сами» вырезается.
+    question = clip(body.get("question"), 300)
+    if YESNO.search(question) and not FORK.search(question):
+        evasive = re.compile(r"(?i)(?<![а-яё])(?:решайте\s+сами|сами\s+решайте|выбор\s+за\s+вами|решение\s+за\s+вами)(?![а-яё])")
+        kept, cut = [], 0
+        for s in grammar.split_sentences(verdict):
+            if evasive.search(s):
+                cut += 1
+                continue
+            kept.append(s)
+        if cut:
+            verdict = " ".join(kept)
+            dropped += 2 * cut
     question = clip(body.get("question"), 300)
     if (
         len(grammar.split_sentences(verdict)) < 2
