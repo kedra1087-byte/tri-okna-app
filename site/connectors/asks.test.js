@@ -46,7 +46,8 @@ test("у каждого заготовленного вопроса у кажд�
       assert.match(line, /[а-яё]/i, line)
       assert.doesNotMatch(line, GENDERED, line)
       assert.ok(line.includes(GROUND[card.id]), `${prompt} ${card.id} теряет приземление`)
-      assert.ok(TIE_PREFIXES.some((prefix) => line.includes(`${prefix}, `)), line)
+      const tiePart = line.split("\n\n").pop()
+      assert.match(tiePart, /^[А-ЯЁ]/, line)
     }
     for (const score of [2, 0, -2]) {
       const verdict = faceVerdict(face, score, "На вопрос, уходить или остаться, карты отвечают: лучше остаться.")

@@ -676,8 +676,9 @@ export function faceLine(card, face, role = "", turn = 0, used = null) {
   const tone = toneKey(card, face)
   const tie = tieFor(row?.[tone] || row?.wait, `${card.id}:${face}:${role}`, used)
   if (!ground || !tie) return ""
-  const rest = tie.charAt(0).toLowerCase() + tie.slice(1)
-  return `${ground}\n\n${tiePrefix(card, face)}, ${rest}`.trim()
+  // Приставка «Проще говоря…» отключена 21.12 по просьбе Юли: читалась как лишняя
+  // и противоречивая вставка. Привязки (tie) остаются, код приставки сохранён ниже.
+  return `${ground}\n\n${tie}`.trim()
 }
 
 function byScore(score, yes, no, wait) {
