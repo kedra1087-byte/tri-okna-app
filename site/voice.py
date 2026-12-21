@@ -244,6 +244,46 @@ def other_known(body):
     return bool(OTHER_NAMED.search(asked))
 
 
+# Уменьшительные имена, которых нет в словаре pymorphy3. Пол задан вручную.
+NICKNAMES = {"утя": "femn", "юта": "femn"}
+# Месяцы пишутся с маленькой буквы и парсятся как имена — отсекаем.
+MONTH_NAMES = {
+    "января", "февраля", "марта", "апреля", "мая", "июня", "июля",
+    "августа", "сентября", "октября", "ноября", "декабря",
+}
+
+
+def named_people(*texts):
+    """Люди, названные гостем: слово нижним регистром -> 'masc' | 'femn' | None.
+
+    None — имя есть, пол неясен (Саша, Женя): тогда «он»/«она» не пишут.
+    """
+    morph = grammar.MORPH
+    people = {}
+    for text in texts:
+        for match in WORD.finditer(clip(text, 300)):
+            token = match.group(0)
+            low = token.lower()
+            if len(low) < 3 or token.isupper() or low in MONTH_NAMES:
+                continue
+            if low in NICKNAMES:
+                people[low] = NICKNAMES[low]
+                continue
+            if morph is None:
+                continue
+            parses = morph.parse(low)
+            if not parses or "Name" not in parses[0].tag:
+                continue
+            genders = {p.tag.gender for p in parses if "Name" in p.tag and p.tag.gender in ("masc", "femn")}
+            people[low] = sorted(genders)[0] if len(genders) == 1 else None
+    return people
+
+
+def people_known(body):
+    """Гость назвал людей по именам: про них можно говорить «он»/«она» в верном роде."""
+    return bool(named_people(clip(body.get("question"), 300), clip(body.get("followup"), 200)))
+
+
 def allowed_words(body):
     """Слова, которые ответ может повторять: вопрос гостя и имена со стола. Имени гостя в ответе нет."""
     said = [clip(body.get("question"), 300), clip(body.get("followup"), 200)]
@@ -265,7 +305,19 @@ def system_prompt(body):
     hero = hero_of(body)
     name, who = HEROES[hero]
     _, each, foreign, _ = LOTS[lot_kind(hero)]
-    if other_known(body):
+    people = named_people(clip(body.get("question"), 300), clip(body.get("followup"), 200))
+    if people:
+        bits = []
+        for name, gender in people.items():
+            call = name.capitalize()
+            if gender == "femn":
+                bits.append(f"{call} — женщина или девочка: о ней говорите «она», «ей», «её»")
+            elif gender == "masc":
+                bits.append(f"{call} — мужчина или мальчик: о нём говорите «он», «ему», «его»")
+            else:
+                bits.append(f"о {call} пол неясен: не пишите «он» и «она», говорите по имени")
+        other = "5. Гость назвал людей: " + "; ".join(bits) + "."
+    elif other_known(body):
         other = (
             "5. Гость сам назвал, о ком спрашивает. Говорите об этом человеке теми же словами, что и гость, "
             "и не придумывайте про него лишнего."
@@ -731,7 +783,7 @@ def judge(speech, body):
     """Разбирает вывод. Тексты позиций остаются колоды: их гость уже читает, модель их не переписывает."""
     lots = table_lots(body)
     allow = allowed_words(body)
-    known = other_known(body)
+    known = other_known(body) or people_known(body)
     names = {norm(lot["name"]) for lot in lots}
     verdict, dropped = clean_block(say_cards(verdict_text(speech, lots)), body, allow, known, names, lots, echoes_on=True)
     question = clip(body.get("question"), 300)
@@ -799,7 +851,7 @@ def reading(body, complete, tries=None):
 
 def judge_followup(speech, body):
     allow = allowed_words(body)
-    known = other_known(body)
+    known = other_known(body) or people_known(body)
     names = {norm(lot["name"]) for lot in table_lots(body)}
     text = tidy(speech)
     text = VERDICT.sub("", text)
