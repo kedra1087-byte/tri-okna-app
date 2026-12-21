@@ -5,6 +5,7 @@
  */
 
 import { GROUND, groundFor } from "./ground.js"
+import { ROLE5 } from "./roles5.js"
 import { verdictOf } from "./yesno.js"
 import { cardStance } from "./topic.js"
 
@@ -679,7 +680,7 @@ export function faceLine(card, face, role = "", turn = 0, used = null) {
   const ground = groundFor(card, plain)
   const row = TIE[face]
   const tone = toneKey(card, face)
-  if (DESCRIPTIVE_ROLES.has(role)) return ground.trim()
+  if (DESCRIPTIVE_ROLES.has(role)) return (ROLE5[role]?.[card.id] || ground).trim()
   const tie = tieFor(row?.[tone] || row?.wait, `${card.id}:${face}:${role}`, used)
   if (!ground || !tie) return ""
   // Приставка «Проще говоря…» отключена 21.12 по просьбе Юли: читалась как лишняя

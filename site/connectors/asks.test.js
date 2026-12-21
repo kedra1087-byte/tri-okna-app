@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { DECK } from "./arkanum-data.js"
 import { HEROES } from "./heroes.js"
 import { GROUND, GROUND_PLAIN, groundFor } from "./ground.js"
+import { ROLE5 } from "./roles5.js"
 import { applyCard, boundLot } from "./topic.js"
 import { faceLine, faceVerdict, preparedFace, TIE_PREFIXES } from "./asks.js"
 import { synthesize } from "./synthesis.js"
@@ -74,6 +75,24 @@ test("спор остаётся спором и может быть внутре
   const line = applyCard(DECK.find((card) => card.id === "wands_5"), "Стоит ли соглашаться?", "s").act
   assert.match(line, /спор/)
   assert.match(line, /внутренн/)
+})
+
+test("позиции пятиугольника: тексты ролей уникальны и без гендерных слов", () => {
+  const texts = []
+  for (const [role, cards] of Object.entries(ROLE5)) {
+    assert.ok(Object.keys(cards).length >= 22, `${role}: меньше 22 арканов`)
+    for (const [id, text] of Object.entries(cards)) {
+      assert.match(text, /[а-яё]/i, `${role} ${id}`)
+      assert.doesNotMatch(text, GENDERED, `${role} ${id}: ${text}`)
+      texts.push([`${role} ${id}`, text])
+    }
+  }
+  for (let i = 0; i < texts.length; i += 1) {
+    for (let j = i + 1; j < texts.length; j += 1) {
+      const hit = shared(texts[i][1], texts[j][1])
+      assert.equal(hit, "", `${texts[i][0]} || ${texts[j][0]} → ${hit}`)
+    }
+  }
 })
 
 test("срок и месяц в ответе не назначаются", () => {
