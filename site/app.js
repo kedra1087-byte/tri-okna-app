@@ -34,6 +34,9 @@ import { horoscope } from "./connectors/sky-today.js"
 import { MONTH_DAYS, MONTH_MIN_CARDS, SUIT_ORDER, cardsWord as monthCardsWord, monthCards, monthSummary } from "./connectors/month.js"
 import { MOON_PHASES, explainMoon, layMoon, moonDate, moonHeadline, moonWindow, nextMoon } from "./connectors/moon.js"
 import { LATER_DAYS, OUTCOMES, OUTCOME_REPLY, OUTCOME_WORD, addDays, agoText, canAsk, daysBetween, nextToAsk, outcomeStats } from "./connectors/outcome.js"
+
+// Функция «Сбылось ли предсказание?» скрыта, код сохранён: вернуть — поменять на true.
+const OUTCOME_ASK = false
 import { hexById, hexSvg } from "./connectors/hexagrams.js"
 import { runeById, runeSvg } from "./connectors/runes.js"
 import { laySpread } from "./connectors/spreads.js"
@@ -2983,7 +2986,7 @@ function journalEntry(entry) {
   const said = entry.thread?.length ? `<p class="jthread">Уточнений: ${entry.thread.length}</p>` : ""
   const came = entry.came
     ? `<p class="jcame is-${escapeHtml(entry.came)}">${escapeHtml(OUTCOME_WORD[entry.came] || "")}</p>`
-    : canAsk(entry, todayKey())
+    : OUTCOME_ASK && canAsk(entry, todayKey())
       ? `<div class="jask"><p>Как вышло?</p>${outcomeButtons(entry)}</div>`
       : ""
   return `<article class="jentry">
@@ -3257,7 +3260,7 @@ function monthHtml() {
   const top = stats.top.length
     ? `<div class="mtop">${stats.top.map(({ card, count }) => `<button type="button" class="jthumb" data-action="zoom" data-id="${card.id}" data-role="Карты месяца">${cardArt(card)}<span class="mtop-n">×${count}</span></button>`).join("")}</div>`
     : ""
-  const outcome = came.total
+  const outcome = OUTCOME_ASK && came.total
     ? `<p class="mcame">Из отмеченных раскладов сбылось ${came.yes}, отчасти ${came.part}, не сбылось ${came.no}.</p>`
     : ""
   return `${head}<div class="info month">
