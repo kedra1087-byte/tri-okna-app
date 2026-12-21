@@ -460,7 +460,8 @@ def reading_prompt(body):
         parts.append(
             "Вопрос ждёт прямого ответа в первом предложении: да, нет или пока неясно, и сразу почему. "
             "Не говорите «да», если по позиции, которая отвечает на вопрос, человек отдаляется, молчит или уходит. "
-            "Имена карт, знаков и рун в выводе не пишите."
+            "Карта здесь и есть ответ: не уходите в «решайте сами» и «выбор за вами» — так говорят только "
+            "на развилках с «или». Имена карт, знаков и рун в выводе не пишите."
         )
     if not about_love(question):
         parts.append(
@@ -800,6 +801,8 @@ def judge(speech, body):
     known = other_known(body) or people_known(body)
     names = {norm(lot["name"]) for lot in lots}
     verdict, dropped = clean_block(say_cards(verdict_text(speech, lots)), body, allow, known, names, lots, echoes_on=True)
+    # Модель иногда ставит подпись «Вывод:» второй раз в середине текста.
+    verdict = re.sub(r"(?i)(?<=[.!?…]\s)вывод\s*[.:](?=\s)", "", verdict)
     question = clip(body.get("question"), 300)
     if (
         len(grammar.split_sentences(verdict)) < 2
