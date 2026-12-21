@@ -2,7 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { DECK } from "./arkanum-data.js"
 import { HEROES } from "./heroes.js"
-import { GROUND } from "./ground.js"
+import { GROUND, GROUND_PLAIN, groundFor } from "./ground.js"
 import { applyCard, boundLot } from "./topic.js"
 import { faceLine, faceVerdict, preparedFace, TIE_PREFIXES } from "./asks.js"
 import { synthesize } from "./synthesis.js"
@@ -21,7 +21,7 @@ function shared(left, right) {
 const GENDERED = /(?<![а-яё])(?:он|она|муж|жена|мужчина|женщина|парень|девушка)(?![а-яё])/i
 
 test("приземления разных карт не повторяют друг друга", () => {
-  const lines = Object.entries(GROUND)
+  const lines = [...Object.entries(GROUND), ...Object.entries(GROUND_PLAIN).map(([id, text]) => [`${id}#plain`, text])]
   for (const [id, text] of lines) {
     assert.match(text, /[а-яё]/i, id)
     assert.doesNotMatch(text, GENDERED, `${id}: ${text}`)
@@ -45,7 +45,7 @@ test("у каждого заготовленного вопроса у кажд�
       assert.ok(line, `${prompt} ${card.id}`)
       assert.match(line, /[а-яё]/i, line)
       assert.doesNotMatch(line, GENDERED, line)
-      assert.ok(line.includes(GROUND[card.id]), `${prompt} ${card.id} теряет приземление`)
+      assert.ok(line.includes(groundFor(card)) || line.includes(groundFor(card, true)), `${prompt} ${card.id} теряет приземление`)
       const tiePart = line.split("\n\n").pop()
       assert.match(tiePart, /^[А-ЯЁ]/, line)
     }

@@ -4,7 +4,7 @@
  * Случайных зачинов и телеграфных словечек больше нет; метафоры сведены к минимуму.
  */
 
-import { GROUND } from "./ground.js"
+import { GROUND, groundFor } from "./ground.js"
 import { verdictOf } from "./yesno.js"
 import { cardStance } from "./topic.js"
 
@@ -64,8 +64,8 @@ const TIE = {
       "Соглашайтесь: условия сейчас на вашей стороне, и упускать их не стоит.",
       "Берите предложение: оно крепче, чем кажется, и ждать лучшего незачем.",
       "Да, входите: возможность сейчас открыта именно для вас.",
-      "Берите: такое предложение повторится не скоро.",
-      "Берите: расчёт здесь — в вашу пользу.",
+      "Такое предложение повторится не скоро — берите, пока оно на столе.",
+      "Расчёт здесь — в вашу пользу, берите смело.",
       "Да — и не оглядывайтесь из-за мелочей.",
     ],
     no: [
@@ -671,7 +671,8 @@ function tiePrefix(card, face) {
 
 export function faceLine(card, face, role = "", turn = 0, used = null) {
   if (!card || !face) return ""
-  const ground = GROUND[card.id]
+  const plain = !LOVE_FACES.has(face)
+  const ground = groundFor(card, plain)
   const row = TIE[face]
   const tone = toneKey(card, face)
   const tie = tieFor(row?.[tone] || row?.wait, `${card.id}:${face}:${role}`, used)
