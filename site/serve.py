@@ -28,8 +28,8 @@ MODEL = os.environ.get("CLOUDRU_MODEL", "ai-sage/GigaChat3-10B-A1.8B")
 # или проверка выбросила её вывод целиком.
 FALLBACK_MODEL = os.environ.get("CLOUDRU_FALLBACK_MODEL", "openai/gpt-oss-120b")
 URL = os.environ.get("CLOUDRU_URL", "https://foundation-models.api.cloud.ru/v1/chat/completions")
-# Модель отвечает за секунды. Дольше ждать нет смысла: гость увидит текст колоды.
-MODEL_TIMEOUT = 20
+# Большие модели думают дольше маленьких: дефолт 60 с, для лёгких можно задать меньше.
+MODEL_TIMEOUT = int(os.environ.get("CLOUDRU_TIMEOUT", "60"))
 
 AUTH = None
 LEDGER = None
